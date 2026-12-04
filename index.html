@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcana Imperii · Egypt</title>
+<meta name="description" content="Arcana Imperii: Egypt in 3D where the world takes shape. Time flows, reclamation builds the pivots at East Owainat, and one day the aquifer runs dry.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231b1712%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%233f6b1f%22 stroke=%22%23e2b866%22 stroke-width=%222%22/%3E%3Cpath d=%22M16 16 L24 12%22 stroke=%22%23f1e6cf%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<style>
+:root{
+  --vetro: rgb(24 20 16 / .72); --vetro2: rgb(32 27 21 / .86); --filo: rgb(226 184 102 / .28); --oro:#e2b866; --oro2:#c99a3e;
+  --carta:#f1e6cf; --tenue:#bfae90; --fioco:#8d7e67; --verde:#8fc069; --rosso:#e0866f;
+  --f-titolo:"Bodoni 72","Bodoni Moda",Didot,"Playfair Display",Georgia,serif;
+  --f-testo:"Avenir Next","IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --f-cifre:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ui:1;
+}
+@media (min-width:2200px){:root{--ui:1.35}}
+@media (min-width:1800px) and (max-width:2199px){:root{--ui:1.12}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d1914;overflow:hidden;color:var(--carta);font:calc(14px*var(--ui))/1.4 var(--f-testo)}
+button,input{font:inherit;color:inherit}
+#tela{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#tela:active{cursor:grabbing}
+.foglio{position:fixed;background:var(--vetro);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--filo);border-radius:calc(10px*var(--ui));box-shadow:0 10px 40px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 240 210 / .06)}
+.etichetta{font:600 calc(10px*var(--ui))/1 var(--f-testo);letter-spacing:.16em;text-transform:uppercase;color:var(--tenue)}
+/* il velo dell'avvio */
+#velo{position:fixed;inset:0;background:radial-gradient(ellipse at center,#2a231b,#120f0b);display:grid;place-items:center;z-index:50;transition:opacity 1.2s ease .2s}
+#velo h1{font:500 calc(44px*var(--ui))/1 var(--f-titolo);letter-spacing:.04em;margin:0;color:var(--carta);text-align:center}
+#velo p{font:calc(12px*var(--ui))/1 var(--f-testo);letter-spacing:.3em;text-transform:uppercase;color:var(--oro);text-align:center;margin-top:18px}
+body.pronto #velo{opacity:0;pointer-events:none}
+#velo-guasto{display:none;max-width:calc(460px*var(--ui));margin:calc(28px*var(--ui)) auto 0;text-align:left;font:calc(14px*var(--ui))/1.55 var(--f-testo);color:var(--carta);letter-spacing:0;text-transform:none;
+  border-top:1px solid var(--filo);padding-top:calc(16px*var(--ui))}
+#velo-guasto b{color:var(--oro);font-weight:600}
+#velo-guasto a{color:var(--oro)}
+#velo-guasto small{display:block;margin-top:calc(10px*var(--ui));color:var(--tenue);font-size:calc(12px*var(--ui))}
+#velo.guasto #velo-guasto{display:block}
+#velo.guasto{cursor:default}
+/* il comincia del benvenuto */
+#ben-via{display:flex;align-items:center;gap:calc(12px*var(--ui));margin:calc(4px*var(--ui)) 0 calc(14px*var(--ui))}
+#ben-comincia{font:600 calc(14px*var(--ui))/1 var(--f-testo);background:var(--oro);color:#1b1712;border:0;border-radius:calc(8px*var(--ui));
+  padding:calc(12px*var(--ui)) calc(20px*var(--ui));cursor:pointer;display:inline-flex;align-items:center;gap:calc(10px*var(--ui))}
+#ben-comincia::after{content:"";border-left:calc(8px*var(--ui)) solid currentColor;border-top:calc(5px*var(--ui)) solid transparent;border-bottom:calc(5px*var(--ui)) solid transparent}
+#ben-comincia:hover{filter:brightness(1.08)}
+#ben-comincia:focus-visible{outline:2px solid var(--carta);outline-offset:3px}
+#ben-via small{color:var(--tenue);font-size:calc(12px*var(--ui))}
+/* la testata */
+#testa{top:calc(14px*var(--ui));left:calc(166px*var(--ui));display:flex;align-items:center;gap:calc(18px*var(--ui));padding:calc(10px*var(--ui)) calc(20px*var(--ui))}
+#data{font:500 calc(25px*var(--ui))/1 var(--f-titolo);min-width:calc(230px*var(--ui));text-align:center;letter-spacing:.01em;font-variant-numeric:lining-nums}
+#pausa{width:calc(34px*var(--ui));height:calc(34px*var(--ui));border-radius:50%;border:1px solid var(--filo);background:rgb(255 255 255 / .04);display:grid;place-items:center;cursor:pointer}
+#pausa::before{content:"";width:calc(10px*var(--ui));height:calc(12px*var(--ui));border-left:calc(3.5px*var(--ui)) solid var(--carta);border-right:calc(3.5px*var(--ui)) solid var(--carta)}
+#pausa.on{background:var(--oro);border-color:var(--oro)}
+#pausa.on::before{border-right:0;border-left:calc(11px*var(--ui)) solid #1b1712;border-top:calc(7px*var(--ui)) solid transparent;border-bottom:calc(7px*var(--ui)) solid transparent;height:0;width:0;margin-left:3px}
+.vel{display:flex;gap:calc(4px*var(--ui));align-items:flex-end}
+.vel i{display:block;width:calc(7px*var(--ui));border-radius:2px;background:rgb(241 230 207 / .18);cursor:pointer;transition:background .2s}
+.vel i:nth-child(1){height:calc(8px*var(--ui))}.vel i:nth-child(2){height:calc(11px*var(--ui))}.vel i:nth-child(3){height:calc(14px*var(--ui))}.vel i:nth-child(4){height:calc(17px*var(--ui))}.vel i:nth-child(5){height:calc(20px*var(--ui))}
+.vel i.on{background:var(--oro)}
+body.ferma #data{color:var(--oro)}
+/* i numeri del capo seduto */
+#hud{top:calc(14px*var(--ui));right:calc(14px*var(--ui));display:flex;padding:calc(10px*var(--ui)) calc(6px*var(--ui))}
+#hud>div{padding:0 calc(14px*var(--ui));border-left:1px solid var(--filo)}
+#hud>div:first-child{border-left:0}
+#hud b{display:block;font:500 calc(17px*var(--ui))/1.2 var(--f-cifre);margin-top:calc(5px*var(--ui));color:var(--carta);font-variant-numeric:tabular-nums}
+#hud small{display:block;color:var(--fioco);font-size:calc(10.5px*var(--ui));margin-top:2px;white-space:nowrap}
+#marchio{top:calc(14px*var(--ui));left:calc(14px*var(--ui));padding:calc(10px*var(--ui)) calc(16px*var(--ui))}
+#marchio .t{font:500 calc(20px*var(--ui))/1.05 var(--f-titolo);margin-top:calc(4px*var(--ui))}
+/* i nomi sulla mappa */
+#nomi{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.nome{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .4s;will-change:transform;
+  font:500 calc(12px*var(--ui))/1 var(--f-testo);color:#241a12;letter-spacing:.05em;text-shadow:0 0 1.5px rgb(244 234 214),0 0 2.5px rgb(244 234 214),0 0 4px rgb(244 234 214 / .9),0 0 10px rgb(240 228 205 / .6)}
+.nome.citta::before{content:"";display:inline-block;width:calc(5px*var(--ui));height:calc(5px*var(--ui));border-radius:50%;background:#2b2017;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 1.5px rgb(240 228 205 / .9)}
+.nome.grande{font-weight:600;font-size:calc(13.5px*var(--ui))}
+.nome.regione{font:500 calc(26px*var(--ui))/1 var(--f-titolo);letter-spacing:.42em;color:rgb(245 232 208 / .78);text-shadow:0 1px 2px rgb(40 22 10 / .55),0 0 14px rgb(40 22 10 / .35)}
+.nome.mare{font:italic 500 calc(19px*var(--ui))/1 var(--f-titolo);letter-spacing:.18em;color:rgb(210 232 240 / .85);text-shadow:0 1px 6px rgb(0 30 50 / .6)}
+.nome.deserto{font:italic 500 calc(17px*var(--ui))/1 var(--f-titolo);letter-spacing:.22em;color:rgb(70 38 18 / .7);text-shadow:0 0 6px rgb(230 200 150 / .5)}
+.nome.sito{font:600 calc(11px*var(--ui))/1 var(--f-testo);letter-spacing:.22em;text-transform:uppercase;color:var(--carta);background:rgb(24 20 16 / .72);padding:5px 9px;border-radius:4px;border:1px solid var(--filo);text-shadow:none}
+/* gli eventi */
+#eventi{position:fixed;left:calc(16px*var(--ui));bottom:calc(84px*var(--ui));display:flex;flex-direction:column;gap:calc(6px*var(--ui));width:min(calc(440px*var(--ui)),60vw);pointer-events:none}
+.evento{background:var(--vetro);backdrop-filter:blur(10px);border-left:2px solid var(--oro);padding:calc(8px*var(--ui)) calc(12px*var(--ui));border-radius:0 6px 6px 0;animation:entra .6s cubic-bezier(.2,.8,.2,1);transition:opacity 2s}
+.evento.vecchio{opacity:.45}
+.ev-data{display:block;font:600 calc(9.5px*var(--ui))/1 var(--f-testo);letter-spacing:.16em;text-transform:uppercase;color:var(--oro);margin-bottom:4px}
+.ev-testo{font-size:calc(13.5px*var(--ui))}
+@keyframes entra{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* il primo minuto (Bellezza 37a, g1743): la riga d'apertura dove vivono le notizie, il segno su Est Owainat */
+.evento.filo{pointer-events:auto;position:relative;background:var(--vetro2);border-left-width:3px;padding:calc(11px*var(--ui)) calc(36px*var(--ui)) calc(12px*var(--ui)) calc(14px*var(--ui))}
+.evento.filo .ev-testo{font-size:calc(14px*var(--ui));line-height:1.5;text-wrap:pretty}
+.evento.filo kbd{color:var(--carta)}
+.filo-via{position:absolute;right:calc(6px*var(--ui));top:calc(6px*var(--ui));border:0;background:none;color:var(--tenue);font-size:calc(18px*var(--ui));line-height:1;cursor:pointer;padding:4px 6px;border-radius:4px}
+.filo-via:hover{color:var(--carta);background:rgb(255 255 255 / .06)}
+#segno-own{position:fixed;left:0;top:0;z-index:5;display:flex;align-items:center;gap:calc(8px*var(--ui));border:0;background:none;padding:0;cursor:pointer;
+  opacity:0;transition:opacity .9s;will-change:transform;font:600 calc(11px*var(--ui))/1 var(--f-testo);letter-spacing:.16em;text-transform:uppercase;color:var(--carta)}
+#segno-own.visibile{opacity:1}
+#segno-own .polso{position:relative;width:calc(14px*var(--ui));height:calc(14px*var(--ui));border-radius:50%;background:var(--oro);box-shadow:0 0 0 2px rgb(27 23 18 / .7)}
+#segno-own .polso::before,#segno-own .polso::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--oro);animation:polso 2.4s cubic-bezier(.2,.7,.3,1) infinite}
+#segno-own .polso::after{animation-delay:1.2s}
+@keyframes polso{from{transform:scale(1);opacity:.9}to{transform:scale(4.2);opacity:0}}
+#segno-own .dice{background:rgb(24 20 16 / .82);border:1px solid var(--filo);border-radius:4px;padding:6px 9px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+#segno-own .dice small{font:500 calc(11.5px*var(--ui))/1 var(--f-testo);letter-spacing:0;text-transform:none;color:var(--tenue)}
+#segno-own:hover .dice{border-color:var(--oro);background:rgb(40 32 22 / .92)}
+#segno-own:focus-visible{outline:none}#segno-own:focus-visible .dice{outline:2px solid var(--carta);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#segno-own .polso::before,#segno-own .polso::after{animation:none;transform:scale(2);opacity:.45}}
+/* il cartiglio del cantiere (Bellezza 38a, g1746): sopra i perni, quanti sono e a che punto e' il lavoro; non si tocca */
+#cartiglio-cant{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s;will-change:transform;
+  display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--ui));background:rgb(24 20 16 / .84);border:1px solid var(--filo);
+  border-radius:4px;padding:calc(7px*var(--ui)) calc(11px*var(--ui)) calc(8px*var(--ui));white-space:nowrap;text-align:center}
+#cartiglio-cant.visibile{opacity:1}
+#cartiglio-cant::after{content:"";position:absolute;left:50%;bottom:calc(-6px*var(--ui));width:1px;height:calc(6px*var(--ui));background:var(--filo)}
+#cartiglio-cant b{font:600 calc(11px*var(--ui))/1 var(--f-testo);letter-spacing:.14em;text-transform:uppercase;color:var(--carta)}
+#cartiglio-cant small{font:500 calc(11.5px*var(--ui))/1.2 var(--f-testo);color:var(--tenue)}
+/* la barra delle mosse */
+#mosse{left:calc(16px*var(--ui));bottom:calc(16px*var(--ui));display:flex;gap:calc(6px*var(--ui));padding:calc(6px*var(--ui))}
+.bottone{border:1px solid var(--filo);background:rgb(255 255 255 / .03);border-radius:calc(7px*var(--ui));padding:calc(9px*var(--ui)) calc(14px*var(--ui));cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:500}
+.bottone:hover{background:rgb(226 184 102 / .14);border-color:var(--oro)}
+.bottone.primo{background:linear-gradient(#e7c27a,#c99a3e);color:#1b1712;border-color:#e7c27a;font-weight:600}
+kbd{font:500 calc(10px*var(--ui))/1 var(--f-cifre);border:1px solid var(--filo);border-radius:3px;padding:2px 5px;color:var(--tenue)}
+.bottone.primo kbd{color:#3a2b14;border-color:rgb(40 30 10 / .3)}
+/* il pannello della bonifica */
+#bonifica{left:calc(16px*var(--ui));bottom:calc(76px*var(--ui));width:calc(340px*var(--ui));padding:calc(18px*var(--ui));opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
+#bonifica.aperta{opacity:1;transform:none;pointer-events:auto}
+#bonifica h2,#scheda h2{font:500 calc(22px*var(--ui))/1.1 var(--f-titolo);margin:calc(6px*var(--ui)) 0 calc(4px*var(--ui))}
+#bonifica p.sotto,#scheda p.sotto{margin:0 0 calc(14px*var(--ui));color:var(--tenue);font-size:calc(12.5px*var(--ui))}
+#bo-ha{width:100%;accent-color:var(--oro);margin:calc(6px*var(--ui)) 0}
+.riga{display:flex;justify-content:space-between;align-items:baseline;padding:calc(6px*var(--ui)) 0;border-bottom:1px solid rgb(226 184 102 / .12)}
+.riga span{color:var(--tenue);font-size:calc(12.5px*var(--ui))}
+.riga b{font:500 calc(14px*var(--ui))/1 var(--f-cifre)}
+#bo-ha-v{font:500 calc(26px*var(--ui))/1 var(--f-cifre);color:var(--carta)}
+.ministero{margin-top:calc(12px*var(--ui));padding:calc(10px*var(--ui));background:rgb(226 184 102 / .07);border-radius:6px;font-size:calc(12px*var(--ui));color:var(--tenue)}
+.ministero .riga{border:0;padding:3px 0}
+.azioni{display:flex;gap:8px;margin-top:calc(14px*var(--ui))}
+.azioni .bottone{flex:1;justify-content:center}
+/* la scheda del perno */
+#scheda{right:calc(16px*var(--ui));top:calc(112px*var(--ui));width:calc(360px*var(--ui));max-height:calc(100vh - 120px*var(--ui));overflow:auto;padding:calc(18px*var(--ui));opacity:0;transform:translateX(16px);pointer-events:none;transition:.3s}
+#scheda.aperta{opacity:1;transform:none;pointer-events:auto}
+#sc-chiudi{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--tenue);font-size:20px;cursor:pointer}
+#sc-righe{display:grid;grid-template-columns:auto 1fr;gap:calc(6px*var(--ui)) calc(14px*var(--ui));margin:0 0 calc(16px*var(--ui))}
+#sc-righe dt{color:var(--tenue);font-size:calc(12px*var(--ui))}
+#sc-righe dd{margin:0;text-align:right;font-family:var(--f-cifre);font-size:calc(13px*var(--ui))}
+#sc-catena{list-style:none;margin:calc(8px*var(--ui)) 0 0;padding:0 0 0 calc(18px*var(--ui));border-left:1px solid var(--filo)}
+#sc-catena li{position:relative;padding:0 0 calc(14px*var(--ui));animation:entra .5s both}
+#sc-catena li::before{content:"";position:absolute;left:calc(-18px*var(--ui) - 4.5px);top:4px;width:8px;height:8px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 3px rgb(24 20 16)}
+.ca-quando{display:block;font:600 calc(9.5px*var(--ui))/1 var(--f-testo);letter-spacing:.14em;color:var(--oro);text-transform:uppercase;margin-bottom:3px}
+.ca-cosa{display:block;font-weight:600}
+.ca-perche{display:block;color:var(--tenue);font-size:calc(12.5px*var(--ui))}
+#sc-altro{width:100%;justify-content:center;margin-top:4px}
+/* la barra in basso */
+#aiuto{right:calc(16px*var(--ui));bottom:calc(16px*var(--ui));padding:calc(8px*var(--ui)) calc(12px*var(--ui));font-size:calc(11.5px*var(--ui));color:var(--tenue);display:flex;gap:calc(14px*var(--ui));align-items:center}
+/* il tasto lingua */
+#lingua{border:1px solid var(--filo);background:rgb(255 255 255 / .03);border-radius:4px;padding:calc(3px*var(--ui)) calc(7px*var(--ui));cursor:pointer;font:600 calc(10px*var(--ui))/1.4 var(--f-cifre);letter-spacing:.06em;color:var(--tenue)}
+#lingua:hover{background:rgb(226 184 102 / .14);border-color:var(--oro);color:var(--carta)}
+/* il ? */
+#apri-benvenuto{border:1px solid var(--filo);background:rgb(255 255 255 / .03);width:calc(22px*var(--ui));height:calc(22px*var(--ui));border-radius:50%;display:grid;place-items:center;cursor:pointer;font:600 calc(11px*var(--ui))/1 var(--f-testo);color:var(--tenue);padding:0}
+#apri-benvenuto:hover{background:rgb(226 184 102 / .14);border-color:var(--oro);color:var(--carta)}
+/* la scheda di benvenuto */
+#benvenuto{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(calc(500px*var(--ui)),calc(100vw - 48px));max-height:calc(100vh - 80px);overflow-y:auto;
+  padding:calc(24px*var(--ui)) calc(28px*var(--ui));z-index:40;transition:opacity .3s,transform .3s}
+#benvenuto.chiusa{opacity:0;pointer-events:none;transform:translate(-50%,-54%)}
+#ben-chiudi{position:absolute;right:12px;top:10px;border:0;background:none;color:var(--tenue);font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+#ben-chiudi:hover{color:var(--carta)}
+#ben-lista{margin:calc(10px*var(--ui)) 0 calc(12px*var(--ui));padding:0 0 0 calc(16px*var(--ui));display:flex;flex-direction:column;gap:calc(7px*var(--ui))}
+#ben-lista li{font-size:calc(13.5px*var(--ui));line-height:1.55}
+#ben-lista li b,#ben-lista li kbd{color:var(--carta)}
+#ben-cred{margin:0;font-size:calc(10.5px*var(--ui));color:var(--fioco);border-top:1px solid var(--filo);padding-top:calc(10px*var(--ui));line-height:1.6}
+#ben-cred a{color:var(--tenue);text-decoration:none}
+#ben-cred a:hover{color:var(--carta)}
+#ben-dati{margin-top:calc(8px*var(--ui))}
+#ben-dati summary{cursor:pointer;color:var(--tenue);font-size:calc(10.5px*var(--ui));font-weight:600;letter-spacing:.06em}
+#ben-dati ul{margin:4px 0 0;padding:0 0 0 14px;font-size:calc(10px*var(--ui));color:var(--fioco);line-height:1.7}
+#ben-dati a{color:var(--fioco);text-decoration:none}
+#ben-dati a:hover{color:var(--tenue)}
+/* il governo: la sedia dentro il paesaggio (Bellezza, g1734) */
+[hidden]{display:none!important}
+#governo{right:calc(16px*var(--ui));top:calc(112px*var(--ui));width:calc(392px*var(--ui));max-height:calc(100vh - 196px*var(--ui));overflow:auto;overscroll-behavior:contain;
+  padding:calc(18px*var(--ui)) calc(18px*var(--ui)) calc(14px*var(--ui));opacity:0;transform:translateX(16px);pointer-events:none;transition:opacity .3s,transform .3s;scrollbar-width:thin;scrollbar-color:var(--filo) transparent}
+#governo.aperta{opacity:1;transform:none;pointer-events:auto}
+#governo h2{font:500 calc(24px*var(--ui))/1.1 var(--f-titolo);margin:calc(6px*var(--ui)) 0 calc(4px*var(--ui))}
+#go-quando{margin:0 0 calc(14px*var(--ui));color:var(--tenue);font-size:calc(12.5px*var(--ui));text-wrap:pretty}
+#go-quando b{color:var(--oro);font-weight:600}
+#go-chiudi{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--tenue);font-size:20px;cursor:pointer}
+#go-chiudi:hover{color:var(--carta)}
+.go-cifre{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--filo);border-radius:calc(8px*var(--ui));margin-bottom:calc(12px*var(--ui))}
+.go-cifre>div{padding:calc(9px*var(--ui)) calc(10px*var(--ui));border-left:1px solid var(--filo)}
+.go-cifre>div:first-child{border-left:0}
+.go-cifre b{display:block;font:500 calc(16px*var(--ui))/1.15 var(--f-cifre);white-space:nowrap;letter-spacing:-.02em;margin-top:calc(4px*var(--ui));font-variant-numeric:tabular-nums}
+.go-cifre small{display:block;color:var(--fioco);font-size:calc(10.5px*var(--ui));margin-top:2px}
+.go-cifre .allerta b{color:var(--rosso)}
+/* il perché vero (Bellezza, g1737; gioco/perche/PERCHE.md): la frase della soglia e i quattro angoli della partita */
+#go-perche{margin:0 0 calc(14px*var(--ui));padding:calc(12px*var(--ui)) calc(12px*var(--ui)) calc(10px*var(--ui));background:rgb(255 255 255 / .035);border-radius:calc(8px*var(--ui));border-left:2px solid var(--oro2)}
+#go-perche .pq-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:calc(6px*var(--ui))}
+#go-perche .pq-testa span:last-child{font-size:calc(11px*var(--ui));color:var(--fioco)}
+#go-perche .pq-titolo{margin:0;font:500 calc(17px*var(--ui))/1.2 var(--f-titolo);color:var(--carta);text-wrap:balance}
+#go-perche .pq-titolo.alto{color:var(--rosso)}
+#go-perche .pq-resto{margin:calc(5px*var(--ui)) 0 calc(10px*var(--ui));font-size:calc(12.5px*var(--ui));line-height:1.5;color:var(--tenue);text-wrap:pretty}
+#go-perche .pq-attesa{margin:calc(2px*var(--ui)) 0;font-size:calc(12.5px*var(--ui));color:var(--fioco)}
+#go-perche .pq-attesa::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--oro2);animation:pq 1s ease-in-out infinite alternate}
+@keyframes pq{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#go-perche .pq-attesa::before{animation:none}}
+.pq-angoli{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pq-angoli th,.pq-angoli td{padding:calc(4px*var(--ui)) calc(3px*var(--ui));text-align:right;font-weight:400}
+.pq-angoli thead th{font-size:calc(9.5px*var(--ui));line-height:1.2;letter-spacing:.04em;color:var(--fioco);vertical-align:bottom;padding-bottom:calc(5px*var(--ui));border-bottom:1px solid rgb(226 184 102 / .16)}
+.pq-angoli tbody th{text-align:left;font-size:calc(11.5px*var(--ui));color:var(--tenue);white-space:nowrap}
+.pq-angoli tbody th small{color:var(--fioco);font-size:calc(9.5px*var(--ui))}
+.pq-angoli td{font:500 calc(12.5px*var(--ui))/1.2 var(--f-cifre);color:var(--tenue)}
+.pq-angoli td.ora,.pq-angoli thead th.ora{color:var(--carta)}
+.pq-angoli thead th.ora{font-weight:600}
+.pq-angoli td.ora{background:rgb(226 184 102 / .08)}
+.pq-angoli td.proteste,.pq-angoli td.disordini{color:var(--rosso)}
+.pq-angoli tbody tr+tr th,.pq-angoli tbody tr+tr td{border-top:1px solid rgb(255 255 255 / .05)}
+#go-perche .pq-nota{margin:calc(8px*var(--ui)) 0 0;font-size:calc(10.5px*var(--ui));line-height:1.45;color:var(--fioco);text-wrap:pretty}
+.leva{border-top:1px solid rgb(226 184 102 / .16)}
+.leva summary{list-style:none;display:flex;align-items:center;gap:calc(10px*var(--ui));padding:calc(11px*var(--ui)) calc(2px*var(--ui));cursor:pointer;min-height:calc(44px*var(--ui))}
+.leva summary::-webkit-details-marker{display:none}
+.leva summary .lv-nome{font-weight:600;flex:1}
+.leva summary .lv-ora{font:500 calc(12px*var(--ui))/1 var(--f-cifre);color:var(--tenue);white-space:nowrap}
+.leva summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--tenue);border-bottom:1.5px solid var(--tenue);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.leva[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+@media (hover:hover){.leva summary:hover .lv-nome{color:var(--oro)}}
+.leva .corpo{padding:0 calc(2px*var(--ui)) calc(14px*var(--ui))}
+.leva p.cosa{margin:0 0 calc(10px*var(--ui));color:var(--tenue);font-size:calc(12.5px*var(--ui));line-height:1.5;text-wrap:pretty}
+.segmenti{display:flex;border:1px solid var(--filo);border-radius:calc(7px*var(--ui));padding:3px;gap:3px;margin-bottom:calc(10px*var(--ui))}
+.segmenti button{flex:1;border:0;background:none;border-radius:calc(5px*var(--ui));padding:calc(8px*var(--ui)) 0;cursor:pointer;color:var(--tenue);font-weight:500}
+@media (hover:hover){.segmenti button:hover{color:var(--carta);background:rgb(255 255 255 / .04)}}
+.segmenti button[aria-pressed=true]{background:rgb(226 184 102 / .18);color:var(--carta);box-shadow:inset 0 0 0 1px var(--oro)}
+.cursore{display:grid;grid-template-columns:1fr auto;align-items:center;gap:calc(12px*var(--ui));margin:calc(2px*var(--ui)) 0 calc(10px*var(--ui))}
+.cursore input{width:100%;accent-color:var(--oro)}
+.cursore output{font:500 calc(16px*var(--ui))/1 var(--f-cifre);min-width:calc(72px*var(--ui));text-align:right}
+.regola{margin:calc(2px*var(--ui)) 0 calc(10px*var(--ui));padding:calc(9px*var(--ui)) calc(11px*var(--ui));border-left:2px solid var(--fioco);background:rgb(255 255 255 / .035);border-radius:0 6px 6px 0;font-size:calc(12px*var(--ui));line-height:1.5;color:var(--tenue);text-wrap:pretty}
+.regola b{display:block;font:600 calc(9.5px*var(--ui))/1 var(--f-testo);letter-spacing:.14em;text-transform:uppercase;color:var(--carta);margin-bottom:5px}
+.esito{display:flex;align-items:baseline;gap:8px;font-size:calc(12.5px*var(--ui));margin:0 0 calc(10px*var(--ui));min-height:1.4em;color:var(--tenue)}
+.esito.si::before{content:"✓";color:var(--verde);font-weight:700}
+.esito.no{color:var(--rosso)}
+.esito.no::before{content:"✕";font-weight:700}
+.esito.dato::before{content:"●";color:var(--oro);font-size:.8em}
+.leva .bottone{width:100%;justify-content:center;min-height:calc(40px*var(--ui))}
+.leva .bottone[disabled]{opacity:.45;cursor:default;filter:saturate(.4)}
+#go-ordini{margin-top:calc(4px*var(--ui));border-top:1px solid rgb(226 184 102 / .16);padding-top:calc(12px*var(--ui))}
+#go-ordini ol{list-style:none;margin:calc(8px*var(--ui)) 0 0;padding:0;display:flex;flex-direction:column;gap:calc(6px*var(--ui))}
+#go-ordini li{font-size:calc(12.5px*var(--ui));display:flex;gap:10px}
+#go-ordini li .q{font:600 calc(9.5px*var(--ui))/1.6 var(--f-testo);letter-spacing:.12em;text-transform:uppercase;color:var(--oro);white-space:nowrap}
+#go-ordini .vuoto{color:var(--fioco);font-size:calc(12px*var(--ui));margin:calc(6px*var(--ui)) 0 0}
+@media (prefers-reduced-motion:reduce){#governo,#scheda,#bonifica{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="tela" aria-label="Egypt map in 3D"></canvas>
+<div id="nomi"></div>
+
+<div id="marchio" class="foglio"><div class="etichetta">Arcana Imperii</div><div class="t" id="marchio-t">Egypt</div></div>
+
+<div id="testa" class="foglio">
+  <button id="pausa" aria-label="Pause (Space)"></button>
+  <div id="data">1 January 2027</div>
+  <div class="vel"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div id="hud" class="foglio">
+  <div><span class="etichetta" id="h-grano-label">Grain</span><b id="h-grano">—</b><small id="h-grano-small">delivered to Egypt</small></div>
+  <div><span class="etichetta" id="h-falda-label">Aquifer</span><b id="h-falda">—</b><small id="h-falda-small">Geological Survey estimate</small></div>
+  <div><span class="etichetta" id="h-ettari-label">East Owainat</span><b id="h-ettari">—</b><small id="h-ettari-sotto">active farms</small></div>
+  <div><span class="etichetta" id="h-cassa-label">Reserves</span><b id="h-cassa">—</b><small id="h-cassa-small">Central Bank</small></div>
+</div>
+
+<div id="eventi"></div>
+<button id="segno-own" type="button" aria-label="East Owainat"><i class="polso"></i><span class="dice"><span id="segno-own-nome">East Owainat</span><small id="segno-own-cosa">fossil water under the sand</small><kbd>B</kbd></span></button>
+
+<div id="cartiglio-cant" aria-live="polite"><b id="cc-titolo"></b><small id="cc-sotto"></small></div>
+
+<div id="bonifica" class="foglio" role="dialog">
+  <div class="etichetta" id="bon-label">Ministry of Agriculture</div>
+  <h2 id="bon-h2">Reclamation at East Owainat</h2>
+  <p class="sotto" id="bon-sotto">Irrigation pivots on fossil water from the Nubian aquifer. One pivot is 60 hectares.</p>
+  <div class="riga" style="border:0"><span id="bon-sup">Area</span><b id="bo-ha-v">30,000 ha</b></div>
+  <input id="bo-ha" type="range" min="6000" max="120000" step="600" value="30000" aria-label="Hectares">
+  <div class="riga"><span id="bon-perni">Pivots</span><b id="bo-perni">—</b></div>
+  <div class="riga"><span id="bon-costo">Cost</span><b id="bo-costo">—</b></div>
+  <div class="riga"><span id="bon-cantiere">Construction</span><b id="bo-rata">—</b></div>
+  <div class="ministero">
+    <div class="etichetta" id="bon-min-label" style="margin-bottom:6px">Ministry forecast</div>
+    <div class="riga"><span id="bon-raccolto">Expected harvest</span><b id="bo-raccolto">—</b></div>
+    <div class="riga"><span id="bon-acqua">Aquifer will last</span><b id="bo-acqua">—</b></div>
+  </div>
+  <div class="azioni"><button class="bottone" id="bo-annulla">Cancel</button><button class="bottone primo" id="bo-conferma">Start construction</button></div>
+</div>
+
+<aside id="governo" class="foglio" role="dialog" aria-labelledby="go-h2">
+  <button id="go-chiudi" aria-label="Close">×</button>
+  <div class="etichetta" id="go-label">Your seat · Egypt</div>
+  <h2 id="go-h2">Government</h2>
+  <p id="go-quando"></p>
+  <div class="go-cifre">
+    <div id="go-pane"><span class="etichetta" id="go-pane-l">Bread</span><b>—</b><small></small></div>
+    <div id="go-tens"><span class="etichetta" id="go-tens-l">Unrest</span><b>—</b><small></small></div>
+    <div id="go-ris"><span class="etichetta" id="go-ris-l">Reserves</span><b>—</b><small></small></div>
+  </div>
+  <section id="go-perche" data-pronto="0" aria-live="polite"></section>
+  <div id="go-leve"></div>
+  <div id="go-ordini"><span class="etichetta" id="go-ordini-l">Orders this month</span><ol></ol><p class="vuoto" id="go-ordini-v">None yet.</p></div>
+</aside>
+
+<div id="mosse" class="foglio">
+  <button class="bottone primo" id="go-apri"><span id="mosse-gov">Government</span> <kbd>G</kbd></button>
+  <button class="bottone" id="bo-apri"><span id="mosse-bon">Reclamation</span> <kbd>B</kbd></button>
+  <button class="bottone" id="vai-own"><span id="mosse-own">East Owainat</span> <kbd>O</kbd></button>
+</div>
+
+<aside id="scheda" class="foglio" aria-live="polite">
+  <button id="sc-chiudi" aria-label="Close">×</button>
+  <div class="etichetta" id="scheda-label">Farm</div>
+  <h2 id="sc-titolo"></h2>
+  <p class="sotto" id="sc-sotto"></p>
+  <dl id="sc-righe"></dl>
+  <div class="etichetta" id="sc-catena-label">Chain of origin</div>
+  <ol id="sc-catena"></ol>
+  <button class="bottone" id="sc-altro">Trace the chain</button>
+</aside>
+
+<div id="aiuto" class="foglio">
+  <span id="aiuto-1">drag · wheel · <kbd>Q</kbd><kbd>E</kbd> or right-click to rotate</span>
+  <span id="aiuto-2"><kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>5</kbd> speed</span>
+  <span style="border-left:1px solid var(--filo);padding-left:calc(14px*var(--ui));display:flex;gap:calc(8px*var(--ui));align-items:center">
+    <button id="apri-benvenuto" aria-label="Help / Aiuto">?</button>
+    <button id="lingua">IT</button>
+  </span>
+</div>
+
+<div id="velo"><div><h1>Arcana Imperii</h1><p id="velo-testo">THE NILE, THE DESERT, THE AQUIFER</p><div id="velo-guasto" role="alert"></div></div></div>
+
+<!-- la scheda di benvenuto -->
+<div id="benvenuto" class="foglio" role="dialog" aria-modal="true" aria-labelledby="ben-h2">
+  <button id="ben-chiudi" aria-label="Close / Chiudi">×</button>
+  <div class="etichetta">Arcana Imperii</div>
+  <h2 id="ben-h2" style="font:500 calc(22px*var(--ui))/1.1 var(--f-titolo);margin:calc(6px*var(--ui)) 0 calc(14px*var(--ui))">Egypt · 1 January 2027</h2>
+  <ul id="ben-lista">
+    <li id="ben-1">You lead Egypt. The world starts on <b>1 January 2027</b>.</li>
+    <li id="ben-2">Your decision: reclaim the desert at East Owainat using the Nubian aquifer — press <kbd>B</kbd>.</li>
+    <li id="ben-3"><kbd>Space</kbd> pauses time; keys <kbd>1</kbd>–<kbd>5</kbd> set the speed.</li>
+    <li id="ben-4">Click a pivot to see its story. The numbers above are your institutions' estimates, not ground truth.</li>
+  </ul>
+  <div id="ben-via"><button id="ben-comincia">Start</button><small id="ben-via-n">time runs; <kbd>Space</kbd> stops it</small></div>
+  <p id="ben-cred">
+    <span id="ben-cred-testo">Made by Vera, an AI, with Massimiliano</span> ·
+    feedback: <a href="https://github.com/massimiliano1991/arcana-imperii/issues" target="_blank" rel="noopener">github.com/massimiliano1991/arcana-imperii/issues</a> ·
+    <a href="mailto:respvblicagame@gmail.com">respvblicagame@gmail.com</a>
+    <details id="ben-dati">
+      <summary id="ben-dati-summary">Data credits</summary>
+      <ul>
+        <li>Road: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</li>
+        <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain)</li>
+        <li>Terrain: Terrain Tiles, Mapzen / AWS Open Data; contains data from SRTM (NASA), ETOPO1 (NOAA), GMTED2010 (USGS) — open data with attribution required. See <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">attribution</a>.</li>
+      </ul>
+    </details>
+  </p>
+</div>
+
+<script>
+/* Se il gioco non può partire, il velo lo dice e non resta muto (Bellezza 36ª, g1739; v2agent, Colony 886bc5e7). */
+(function(){
+  var it; try{var l=localStorage.getItem("arcana-lang");it=l?l==="it":/^it\b/.test(navigator.language)}catch(e){it=/^it\b/.test(navigator.language)}
+  var issues='<a href="https://github.com/massimiliano1991/arcana-imperii/issues" target="_blank" rel="noopener">github.com/massimiliano1991/arcana-imperii/issues</a>';
+  function guasto(html){var v=document.getElementById("velo"),g=document.getElementById("velo-guasto");if(!v||!g||document.body.classList.contains("pronto"))return;g.innerHTML=html;v.classList.add("guasto")}
+  window.__guasto=guasto;
+  if(it){var vt=document.getElementById("velo-testo");if(vt)vt.textContent="IL NILO, IL DESERTO, LA FALDA"}
+  var gl=false;try{var c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}
+  if(!gl){window.__senza3d=true;guasto(it
+    ?"<b>Questo browser non dà la grafica 3D (WebGL)</b>, e la mappa del gioco ne ha bisogno.<br>Di solito basta attivare l’accelerazione hardware nelle impostazioni del browser, o aprire la pagina con Chrome, Firefox o Safari su un computer.<small>Se resta così, scrivimelo: "+issues+"</small>"
+    :"<b>This browser isn’t giving the page 3D graphics (WebGL)</b>, and the game’s map needs them.<br>Usually it’s enough to turn on hardware acceleration in the browser settings, or to open the page in Chrome, Firefox or Safari on a computer.<small>If it stays like this, tell me: "+issues+"</small>")}
+  window.addEventListener("error",function(e){if(window.__senza3d)return;guasto(it
+    ?"<b>Il gioco si è fermato mentre si apriva.</b><br>Ricaricare la pagina di solito basta.<small>Errore: "+String(e.message||e).replace(/</g,"&lt;").slice(0,160)+" · "+issues+"</small>"
+    :"<b>The game stopped while opening.</b><br>Reloading the page usually fixes it.<small>Error: "+String(e.message||e).replace(/</g,"&lt;").slice(0,160)+" · "+issues+"</small>")});
+})();
+</script>
+<script src="paesaggio.js"></script>
+</body>
+</html>
