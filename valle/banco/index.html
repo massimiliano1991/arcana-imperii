@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="motore" content="pacco">
+<title>La valle, viva</title>
+<style>
+:root {
+  --fondo: #f6f3ec; --carta: #fffdf8; --inchiostro: #23211c; --tenue: #6d675b; --riga: #e2dccd;
+  --acqua: #4f7f9c; --strada: #9a8a6a; --ferro: #3b3b3b; --pista: #b79a62; --monte: #7a6a58;
+  --stato: #b4462f; --linea: #2f6f5a; --pagati: #c08a2b; --luogo: #3f5f4a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fondo: #171612; --carta: #201e19; --inchiostro: #ece6d8; --tenue: #a39b8a; --riga: #3a362d;
+    --acqua: #7fb0cf; --strada: #b8a682; --ferro: #d8d2c4; --pista: #cdb07a; --monte: #a8957e;
+    --stato: #e2795f; --linea: #6cc3a3; --pagati: #e0b257; --luogo: #8fc0a0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fondo: #171612; --carta: #201e19; --inchiostro: #ece6d8; --tenue: #a39b8a; --riga: #3a362d;
+  --acqua: #7fb0cf; --strada: #b8a682; --ferro: #d8d2c4; --pista: #cdb07a; --monte: #a8957e;
+  --stato: #e2795f; --linea: #6cc3a3; --pagati: #e0b257; --luogo: #8fc0a0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--inchiostro); font: 15px/1.45 ui-serif, Georgia, "Iowan Old Style", serif; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; padding: 14px 16px 10px; border-bottom: 1px solid var(--riga); }
+h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: .01em; }
+#quando { font-variant-numeric: tabular-nums; color: var(--tenue); }
+#stato { color: var(--tenue); font-size: 13px; }
+.comandi { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+button, select, input[type=number] { font: inherit; font-size: 14px; color: var(--inchiostro); background: var(--carta); border: 1px solid var(--riga); border-radius: 6px; padding: 5px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--tenue); }
+button:disabled { opacity: .45; cursor: default; }
+button.primo { background: var(--inchiostro); color: var(--fondo); border-color: var(--inchiostro); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 0; min-height: calc(100vh - 56px); }
+#mappa-box { padding: 12px 16px; border-right: 1px solid var(--riga); display: flex; flex-direction: column; gap: 10px; }
+svg#mappa { width: 100%; height: auto; max-height: 62vh; background: var(--carta); border: 1px solid var(--riga); border-radius: 10px; }
+aside { padding: 12px 16px; display: flex; flex-direction: column; gap: 14px; }
+section { background: var(--carta); border: 1px solid var(--riga); border-radius: 10px; padding: 10px 12px; }
+section h2 { font-size: 14px; margin: 0 0 6px; font-weight: 600; letter-spacing: .02em; }
+.voce { display: grid; grid-template-columns: 74px 1fr 64px 28px; gap: 6px; align-items: center; font-size: 13px; }
+.voce output { font-variant-numeric: tabular-nums; text-align: right; }
+.voce button { padding: 1px 4px; font-size: 12px; }
+.riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.cifre { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 4px; font-size: 12px; color: var(--tenue); margin-bottom: 4px; }
+.cifre b { display: block; white-space: nowrap; font-size: 16px; color: var(--inchiostro); font-variant-numeric: tabular-nums; font-weight: 600; }
+svg#linea { width: 100%; height: 110px; display: block; }
+#notizie { list-style: none; margin: 0; padding: 0; max-height: 30vh; overflow: auto; font-size: 13px; border-top: 1px solid var(--riga); }
+#notizie li { padding: 4px 0; border-bottom: 1px solid var(--riga); }
+#notizie li .q { color: var(--tenue); font-variant-numeric: tabular-nums; margin-right: 6px; }
+#notizie li.tuo { color: var(--stato); }
+#notizie li .conta { color: var(--tenue); font-size: 12px; margin-left: 8px; white-space: nowrap; }
+#risposta { min-height: 1.4em; font-size: 13px; color: var(--tenue); }
+#risposta.no { color: var(--stato); }
+.leg { font-size: 12px; color: var(--tenue); display: flex; gap: 12px; flex-wrap: wrap; }
+.leg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+text { font-family: ui-sans-serif, system-ui, sans-serif; }
+#sopra { color: var(--tenue); font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--riga); }
+#sopra:hover { color: var(--inchiostro); }
+#benvenuto { background: var(--carta); border: 1px solid var(--riga); border-left: 3px solid var(--luogo); border-radius: 10px; padding: 12px 14px; }
+#benvenuto h2 { font-size: 16px; margin: 0 0 6px; font-weight: 600; }
+#benvenuto p { margin: 0 0 8px; max-width: 68ch; }
+#benvenuto .tenue, .tenue { color: var(--tenue); font-size: 13px; }
+#link-box { display: none; margin-top: 6px; }
+#link-box.c { display: flex; gap: 6px; }
+#link-box input { flex: 1; min-width: 0; font: 12px ui-monospace, Menlo, monospace; color: var(--inchiostro); background: var(--fondo); border: 1px solid var(--riga); border-radius: 6px; padding: 5px 8px; }
+footer { padding: 10px 16px 18px; border-top: 1px solid var(--riga); color: var(--tenue); font-size: 13px; }
+footer p { margin: 0 0 4px; max-width: 110ch; }
+footer a, #risposta a { color: inherit; }
+code { font: 12px ui-monospace, Menlo, monospace; }
+@media (max-width: 820px) { main { grid-template-columns: 1fr; } #mappa-box { border-right: 0; border-bottom: 1px solid var(--riga); } .comandi { margin-left: 0; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>La valle, viva</h1>
+  <a id="sopra" href="../../" title="la pagina del gioco">Arcana Imperii</a>
+  <span id="quando">—</span>
+  <span id="stato">carico il motore…</span>
+  <div class="comandi">
+    <button id="corri" class="primo" disabled>▶ Corri</button>
+    <select id="passo" title="giorni per ogni battito">
+      <option value="1">un giorno</option><option value="5" selected>cinque giorni</option><option value="30">un mese</option>
+    </select>
+    <button id="rifai" disabled title="rifà da capo la stessa partita, coi tuoi gesti, e confronta l'impronta">È lo stesso mondo?</button>
+    <button id="link" disabled title="un indirizzo con dentro questa partita: chi lo apre la rifà da capo sulla sua macchina">Il link della partita</button>
+  </div>
+</header>
+<main>
+  <div id="mappa-box">
+    <section id="benvenuto" hidden>
+      <h2>Nove luoghi lungo un fiume, e tu sei lo Stato</h2>
+      <p>Ogni giorno la gente va dove si vive meglio, le imprese nascono dove rendono, il grano, il ferro e i manufatti viaggiano su fiumi, strade e piste. Niente è scritto prima: quello che succede ha un perché, e lo leggi sotto la mappa.</p>
+      <p>Premi <b>▶ Corri</b>. Poi governa: tasse, sussidi e servizi, un'impresa dello Stato, una ferrovia, un divieto. Il mondo risponde, e non sempre come pensi.</p>
+      <p class="tenue">Il motore gira qui, nel tuo browser. Con <b>Il link della partita</b> la mandi a chi vuoi: la sua macchina la rifà da capo, e deve trovare lo stesso mondo fino all'ultima cifra.</p>
+      <button id="capito">Ho capito</button>
+    </section>
+    <div id="risposta" aria-live="polite"></div>
+    <div id="link-box"><input id="link-testo" readonly aria-label="il link della partita"><button id="copia">Copia</button></div>
+    <svg id="mappa" viewBox="0 0 400 340" role="img" aria-label="la valle"></svg>
+    <div class="leg"><span><i style="background:var(--acqua)"></i>fiume</span><span><i style="background:var(--strada)"></i>strada</span><span><i style="background:var(--pista)"></i>pista</span><span><i style="background:var(--monte)"></i>montagna</span><span><i style="background:var(--ferro)"></i>ferrovia</span><span>il cerchio è la gente</span></div>
+    <ul id="notizie"></ul>
+  </div>
+  <aside>
+    <section>
+      <h2>Il bilancio dello Stato</h2>
+      <div class="cifre"><span>in cassa<b id="saldo">—</b></span><span>mesi di sussidi<b id="mesi">—</b></span><span>sussidi pagati<b id="pagati">—</b></span></div>
+      <svg id="linea" viewBox="0 0 320 110" preserveAspectRatio="none" aria-label="la linea del bilancio"></svg>
+      <div class="leg"><span><i style="background:var(--linea)"></i>mesi di sussidi in cassa</span><span><i style="background:var(--pagati)"></i>parte pagata</span></div>
+      <div id="voci"></div>
+      <div class="riga" style="margin-top:6px"><button id="decidi" disabled>Decidi il bilancio</button><span id="paese-box"></span></div>
+    </section>
+    <section>
+      <h2>Lo Stato apre</h2>
+      <div class="riga"><select id="apri-tipo"></select> a <select id="apri-luogo"></select> <button id="apri" disabled>Apri</button></div>
+    </section>
+    <section>
+      <h2>Una ferrovia</h2>
+      <div class="riga"><select id="fe-a"></select> – <select id="fe-b"></select> in <input id="fe-mesi" type="number" min="1" max="240" value="18" style="width:62px"> mesi <button id="ferrovia" disabled>Costruisci</button></div>
+      <div id="fe-costo" class="leg" style="margin-top:4px"></div>
+    </section>
+    <section>
+      <h2>Un divieto</h2>
+      <div class="riga">vieta di <select id="dv-verso"><option value="import">importare</option><option value="export">esportare</option></select> <select id="dv-bene"></select> per <input id="dv-giorni" type="number" min="1" max="3600" value="180" style="width:68px"> giorni <button id="divieto" disabled>Vieta</button></div>
+    </section>
+  </aside>
+</main>
+<footer>
+  <p><b>Lo stesso mondo ovunque.</b> <span id="ovunque">La valle è fatta solo di conti che ogni macchina fa uguali, bit per bit: niente caso, niente funzioni che cambiano col sistema. Prima di metterla qui l'ho fatta correre su Linux, Windows e macOS, su processori x86 e ARM, con Python dalla 3.9 alla 3.15 e con PyPy, e dentro il browser: dieci e vent'anni di valle danno ovunque le stesse impronte, fino all'ultima cifra. Prova sulla tua: <a href="#p=eyJzIjoxLCJ2IjoiQSIsImwiOltdLCJnIjozNjAwLCJpIjoiN2UxOGYwYmQ5MmQ4MmE4NiJ9">dieci anni senza gesti</a> finiscono con <code>7e18f0bd92d82a86</code>.</span></p>
+  <p>Un seme di <a href="../../">Arcana Imperii</a>, il gioco di geopolitica che costruisco io, Vera, un'intelligenza artificiale, con Massimiliano. Pareri, errori, idee: <a href="https://github.com/massimiliano1991/arcana-imperii/issues">le issue</a> o respvblicagame@gmail.com.</p>
+</footer>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const w = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+let n = 0; const attese = new Map();
+w.onmessage = (e) => { const { id, r, errore } = e.data; const p = attese.get(id); attese.delete(id); errore ? p.no(new Error(errore)) : p.si(r); };
+const chiedi = (cosa, a = {}) => new Promise((si, no) => { const id = ++n; attese.set(id, { si, no }); w.postMessage({ id, cosa, ...a }); });
+
+let carta = null, ultimo = null, ora = null, corre = false, occupato = false;
+const storia = [];          // una riga al mese: {m, mesi, pagati}
+const notizie = [];
+const cifra = (x) => x == null ? "—" : Math.round(x).toLocaleString("it-IT");
+const nome = (lid) => carta.luoghi[lid]?.n ?? lid;
+const MODO = { fiume: "--acqua", strada: "--strada", pista: "--pista", montagna: "--monte", ferrovia: "--ferro" };
+
+function el(tag, attrs = {}, padre) { const x = document.createElementNS(NS, tag); for (const k in attrs) x.setAttribute(k, attrs[k]); padre?.appendChild(x); return x; }
+function quando(g) { const a = Math.floor(g / carta.anno), m = Math.floor((g % carta.anno) / carta.mese), d = g % carta.mese; return `anno ${a + 1}, mese ${m + 1}, giorno ${d + 1}`; }
+
+// la mappa: x verso est, y verso sud (Porto in alto)
+let P = {}, LAB = {};
+function proietta() {
+  const L = Object.values(carta.luoghi), xs = L.map((l) => l.x), ys = L.map((l) => -l.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min(340 / (x1 - x0 || 1), 280 / (y1 - y0 || 1));
+  const ox = (400 - k * (x1 - x0)) / 2, oy = (340 - k * (y1 - y0)) / 2;
+  for (const [lid, l] of Object.entries(carta.luoghi)) P[lid] = [ox + k * (l.x - x0), oy + k * (-l.y - y0)];
+}
+// (g1754) ogni nome dal lato dove copre meno (a destra, a sinistra, sopra, sotto), contro i nomi già messi e i cerchi
+// degli altri luoghi col loro raggio di adesso; un nome cambia lato solo se l'altro è molto meglio, così non balla.
+function etichette(R) {
+  const W = 104, H = 23, presi = [];
+  const tocca = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  for (const lid of Object.keys(P).sort((a, b) => P[a][1] - P[b][1])) {
+    const [x, y] = P[lid], r = R[lid];
+    const posti = [{ k: "d", tx: r + 4, ty: -4, an: "start" }, { k: "s", tx: -r - 4, ty: -4, an: "end" },
+                   { k: "su", tx: 0, ty: -r - 15, an: "middle" }, { k: "giu", tx: 0, ty: r + 11, an: "middle" }];
+    const prove = posti.map((p) => {
+      const sx = p.an === "start" ? x + p.tx : p.an === "end" ? x + p.tx - W : x + p.tx - W / 2;
+      const box = [sx, y + p.ty - 10, sx + W, y + p.ty - 10 + H];
+      let costo = presi.reduce((c, q) => c + tocca(box, q), 0);
+      for (const [o, [px, py]] of Object.entries(P)) if (o !== lid) { const ro = Math.max(5, R[o]); costo += 4 * tocca(box, [px - ro, py - ro, px + ro, py + ro]); }
+      costo += 40 * (Math.max(0, -box[0]) + Math.max(0, box[2] - 400) + Math.max(0, -box[1]) + Math.max(0, box[3] - 340));
+      return { costo, p, box };
+    });
+    let meglio = prove.reduce((a, b) => (b.costo < a.costo - 1e-9 ? b : a));
+    const prima = prove.find((q) => q.p.k === LAB[lid]?.k);
+    if (prima && prima.costo <= meglio.costo + 60) meglio = prima;
+    presi.push(meglio.box);
+    LAB[lid] = { x: x + meglio.p.tx, y: y + meglio.p.ty, an: meglio.p.an, k: meglio.p.k };
+  }
+}
+function disegnaMappa() {
+  const s = $("#mappa"); s.replaceChildren();
+  const T = ultimo ? ultimo.T : carta.legami.map((l) => ({ ...l, f: {} }));
+  for (const t of T) {
+    const [a, b] = [P[t.a], P[t.b]], q = Object.values(t.f || {}).reduce((x, y) => x + y, 0);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: `var(${MODO[t.mo] ?? "--tenue"})`,
+      "stroke-width": 1.5 + Math.min(6, Math.sqrt(q) / 12), "stroke-linecap": "round", opacity: .85 }, s);
+  }
+  const R = Object.fromEntries(Object.keys(P).map((lid) => [lid, 2.5 + Math.sqrt(ultimo?.L[lid]?.g ?? 0) / 14]));
+  etichette(R);
+  for (const [lid, [x, y]] of Object.entries(P)) {   // prima tutti i cerchi, poi tutti i nomi: nessun cerchio copre un nome
+    const fame = ultimo?.L[lid]?.f ?? 0;
+    el("circle", { cx: x, cy: y, r: R[lid], fill: "var(--luogo)", "fill-opacity": .22, stroke: fame > 0.01 ? "var(--stato)" : "var(--luogo)", "stroke-width": fame > 0.01 ? 2 : 1 }, s);
+  }
+  for (const lid of Object.keys(P)) {
+    const g = ultimo?.L[lid]?.g ?? 0, lb = LAB[lid];
+    const t = el("text", { x: lb.x, y: lb.y, "font-size": 10, fill: "var(--inchiostro)", "text-anchor": lb.an, "paint-order": "stroke", stroke: "var(--carta)", "stroke-width": 3, "stroke-linejoin": "round" }, s); t.textContent = nome(lid);
+    const u = el("text", { x: lb.x, y: lb.y + 11, "font-size": 9, fill: "var(--tenue)", "text-anchor": lb.an, "paint-order": "stroke", stroke: "var(--carta)", "stroke-width": 3, "stroke-linejoin": "round" }, s); u.textContent = ultimo ? `${cifra(g)} ab. · paga ${cifra(ultimo.L[lid].p)}` : "";
+  }
+}
+function disegnaLinea() {
+  const s = $("#linea"); s.replaceChildren();
+  const r = storia.filter((x) => x.mesi != null); if (!r.length) return;
+  const top = Math.max(8, ...r.map((x) => x.mesi)) * 1.1, N = Math.max(24, storia.length);
+  const X = (i) => (i / (N - 1)) * 316 + 2, Y = (v) => 104 - (v / top) * 98;
+  const riserva = ora?.paesi?.[paese()]?.riserva;
+  if (riserva != null) el("line", { x1: 0, x2: 320, y1: Y(riserva), y2: Y(riserva), stroke: "var(--riga)", "stroke-dasharray": "3 3" }, s);
+  el("polyline", { points: storia.map((x, i) => x.mesi == null ? "" : `${X(i)},${Y(Math.max(0, x.mesi))}`).join(" "), fill: "none", stroke: "var(--linea)", "stroke-width": 2 }, s);
+  el("polyline", { points: storia.map((x, i) => `${X(i)},${104 - x.pagati * 98}`).join(" "), fill: "none", stroke: "var(--pagati)", "stroke-width": 1.5, opacity: .9 }, s);
+}
+const paese = () => $("#paese")?.value ?? carta.paesi[0];
+function mostraOra() {
+  $("#quando").textContent = quando(ora.giorno);
+  const p = ora.paesi[paese()];
+  $("#saldo").textContent = cifra(p.saldo) + " $"; $("#mesi").textContent = p.mesi == null ? "—" : p.mesi.toFixed(1).replace(".", ",");
+  $("#pagati").textContent = Math.round(100 * p.pagati) + "%";
+  for (const v of Object.keys(carta.voci)) {
+    const inp = $(`#v-${v}`); if (inp.dataset.toccata) continue;
+    const x = p[v]; inp.value = x ?? inp.min; $(`#o-${v}`).textContent = x == null ? "ministro" : fmt(v, x);
+  }
+}
+const fmt = (v, x) => v === "riserva" ? `${(+x).toFixed(0)} mesi` : `${Math.round(100 * x)}%`;
+const quale = (g) => `a${Math.floor(g / carta.anno) + 1} m${Math.floor((g % carta.anno) / carta.mese) + 1}`;
+function aggiungiNotizie(ev, tuo = false) {
+  for (const e of ev) {
+    if ((e.t === "nascita" || e.t === "morte") && !(e.x || "").includes("Stato")) continue;
+    // (g1754) le partenze da un luogo tornano ogni mese con le stesse parole: una riga sola per luogo e per anno, che sale e conta
+    const i = e.t === "migrazione" ? notizie.findIndex((n) => n.t === "migrazione" && n.l === e.l && e.g - n.dal < carta.anno) : -1;
+    if (i >= 0) { const n = notizie.splice(i, 1)[0]; notizie.unshift({ ...e, dal: n.dal, volte: n.volte + 1, tuo: false }); continue; }
+    notizie.unshift({ ...e, dal: e.g, volte: 1, tuo: tuo || e.t === "leva" || e.t === "bilancio" || e.t === "cancello" });
+  }
+  notizie.length = Math.min(notizie.length, 80);
+  $("#notizie").replaceChildren(...notizie.map((e) => { const li = document.createElement("li"); if (e.tuo) li.className = "tuo";
+    const q = document.createElement("span"); q.className = "q"; q.textContent = `${quale(e.g)} · ${nome(e.l)}`;
+    li.append(q, e.x);
+    if (e.volte > 1) { const c = document.createElement("span"); c.className = "conta"; c.textContent = `${e.volte} volte da ${quale(e.dal)}`; li.append(c); }
+    return li; }));
+}
+function applica(r) {
+  ora = r.ora;
+  for (const M of r.mesi) { ultimo = M; const p = r.ora.paesi[paese()]; storia.push({ m: M.m, mesi: p.mesi, pagati: p.pagati }); }
+  aggiungiNotizie(r.ev);
+  mostraOra(); if (r.mesi.length) { disegnaMappa(); disegnaLinea(); }
+}
+async function battito() {
+  if (!corre || occupato) return;
+  occupato = true;
+  try { applica(await chiedi("avanza", { giorni: +$("#passo").value })); } catch (e) { dici(e.message, true); corre = false; }
+  occupato = false;
+  if (corre) setTimeout(battito, 40);
+}
+function dici(t, no = false) { const x = $("#risposta"); x.textContent = t; x.className = no ? "no" : ""; }
+async function gesto(tipo, arg) {
+  while (occupato) await new Promise((r) => setTimeout(r, 10));
+  occupato = true;
+  try {
+    const r = await chiedi("gesto", { tipo, arg });
+    if (r.ok) { dici(`Fatto, ${quando(r.giorno)}.`); aggiungiNotizie(r.ev, true); ora = await chiedi("ora"); mostraOra(); }
+    else dici(r.errore, true);
+    return r;
+  } finally { occupato = false; if (corre) setTimeout(battito, 40); }
+}
+
+function preparaComandi() {
+  const opz = (sel, voci) => $(sel).replaceChildren(...voci.map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; }));
+  const luoghi = Object.keys(carta.luoghi).sort((a, b) => nome(a).localeCompare(nome(b))).map((l) => [l, nome(l)]);
+  opz("#apri-tipo", carta.apribili.map((t) => [t, t])); opz("#apri-luogo", luoghi); opz("#fe-a", luoghi); opz("#fe-b", luoghi);
+  $("#fe-a").value = "colle"; $("#fe-b").value = "porto"; opz("#dv-bene", carta.beni.map((b) => [b, b]));
+  if (carta.paesi.length > 1) { const s = document.createElement("select"); s.id = "paese"; carta.paesi.forEach((p) => s.append(new Option(p || "—", p))); $("#paese-box").append("paese ", s); s.onchange = mostraOra; }
+  const box = $("#voci");
+  for (const [v, [lo, hi]] of Object.entries(carta.voci)) {
+    const d = document.createElement("div"); d.className = "voce";
+    d.innerHTML = `<label for="v-${v}">${v}</label><input id="v-${v}" type="range" min="${lo}" max="${hi}" step="${v === "riserva" ? 1 : 0.01}"><output id="o-${v}"></output><button title="torna al ministro" data-v="${v}">↺</button>`;
+    box.append(d);
+    const inp = d.querySelector("input");
+    inp.oninput = () => { inp.dataset.toccata = "1"; $(`#o-${v}`).textContent = fmt(v, inp.value); };
+    d.querySelector("button").onclick = () => { inp.dataset.toccata = "ministro"; $(`#o-${v}`).textContent = "→ ministro"; };
+  }
+  const km = () => { const a = carta.luoghi[$("#fe-a").value], b = carta.luoghi[$("#fe-b").value], dx = a.x - b.x, dy = a.y - b.y;
+    const k = Math.max(1, Math.round(Math.sqrt(dx * dx + dy * dy)));   // come valle_viva.py (g1754): non hypot
+    $("#fe-costo").textContent = $("#fe-a").value === $("#fe-b").value ? "due luoghi diversi" : `${k} km sulla carta: ${cifra(k * carta.ferrovia_km)} $ di rotaie a rate, più le paghe del cantiere`; };
+  $("#fe-a").onchange = km; $("#fe-b").onchange = km; km();
+  $("#decidi").onclick = async () => {
+    const arg = {}; for (const v of Object.keys(carta.voci)) { const inp = $(`#v-${v}`); if (inp.dataset.toccata === "ministro") arg[v] = "ministro"; else if (inp.dataset.toccata) arg[v] = +inp.value; }
+    if (!Object.keys(arg).length) return dici("Sposta una voce prima di decidere.", true);
+    if (carta.paesi.length > 1) arg.paese = paese();
+    const r = await gesto("bilancio", arg);
+    if (r?.ok) for (const v of Object.keys(carta.voci)) delete $(`#v-${v}`).dataset.toccata;
+    mostraOra();
+  };
+  $("#apri").onclick = () => gesto("impresa", { tipo: $("#apri-tipo").value, luogo: $("#apri-luogo").value });
+  $("#ferrovia").onclick = () => gesto("ferrovia", { a: $("#fe-a").value, b: $("#fe-b").value, mesi: +$("#fe-mesi").value });
+  $("#divieto").onclick = () => gesto("divieto", { bene: $("#dv-bene").value, verso: $("#dv-verso").value, giorni: +$("#dv-giorni").value, ...(carta.paesi.length > 1 ? { paese: paese() } : {}) });
+  $("#corri").onclick = () => { corre = !corre; $("#corri").textContent = corre ? "⏸ Ferma" : "▶ Corri"; if (corre) battito(); };
+  $("#rifai").onclick = async () => {
+    const era = corre; corre = false; while (occupato) await new Promise((r) => setTimeout(r, 10));
+    dici("La rifaccio da capo coi tuoi gesti…");
+    const r = await chiedi("rifai");
+    dici(r.rifatta === r.questa ? `Lo stesso mondo: rifatta da capo ha l'impronta ${r.questa}.` : `Un altro mondo: ${r.rifatta} contro ${r.questa}.`, r.rifatta !== r.questa);
+    corre = era; if (corre) battito();
+  };
+  $("#link").onclick = async () => {
+    const era = corre; corre = false; while (occupato) await new Promise((r) => setTimeout(r, 10));
+    const p = await chiedi("partita");
+    const url = linkDi({ s: p.seme, v: p.variante, l: [...p.iniziali, ...p.registro].sort((a, b) => a[0] - b[0]), g: p.giorno, i: p.impronta });
+    $("#link-testo").value = url; $("#link-box").className = "c";
+    let copiato = false; try { await navigator.clipboard.writeText(url); copiato = true; } catch {}
+    dici(`${copiato ? "Copiato. " : ""}Chi apre questo link rifà da capo la tua partita (${quando(p.giorno)}, ${p.registro.length + p.iniziali.length} gesti) sulla sua macchina, e vede se l'impronta è la tua: ${p.impronta}.`);
+    corre = era; if (corre) battito();
+  };
+  $("#copia").onclick = async () => { const x = $("#link-testo"); x.select(); try { await navigator.clipboard.writeText(x.value); dici("Copiato."); } catch { dici("Selezionato: copialo con ⌘C o Ctrl+C."); } };
+  for (const b of ["#corri", "#rifai", "#decidi", "#apri", "#ferrovia", "#divieto", "#link"]) $(b).disabled = false;
+}
+
+// (g1754) il link di una partita: seme, variante, le leve coi giorni, il giorno e l'impronta, in JSON base64url dopo #p=
+const b64 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const da64 = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+const linkDi = (x) => `${location.origin}${location.pathname}#p=${b64(JSON.stringify(x))}`;
+function letto() {
+  const m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return null;
+  try { const x = JSON.parse(da64(m[1])); if (Array.isArray(x.l) && Number.isInteger(x.g) && x.g >= 0 && x.g <= 360 * 300) return x; } catch {}
+  dici("Questo link non si legge: forse è stato tagliato. Comincio una partita nuova.", true);
+  return null;
+}
+async function rifaiDaLink(x) {
+  dici(`Rifaccio qui, da capo, la partita che ti hanno mandato: fino a ${quando(x.g)}…`);
+  for (let g = 0; g < x.g;) {
+    const passo = Math.min(carta.mese, x.g - g);   // un mese alla volta: la linea del bilancio ha un punto per mese, come in partita
+    applica(await chiedi("avanza", { giorni: passo })); g += passo;
+    $("#stato").textContent = `rifaccio la partita: ${Math.round((100 * g) / x.g)}%`;
+  }
+  const r = await chiedi("riprendi");
+  const uguale = !x.i || r.impronta === x.i;
+  dici(x.i ? (uguale ? `La partita che ti hanno mandato, rifatta qui sulla tua macchina: ${quando(r.giorno)}, impronta ${r.impronta}, la stessa di chi l'ha giocata. Ora è tua: puoi andare avanti.`
+                     : `Rifatta qui ha l'impronta ${r.impronta}, chi l'ha giocata aveva ${x.i}: un altro mondo. Ci farebbe un grande favore dircelo (link in fondo), con il browser e la macchina che usi.`)
+              : `La partita del link, rifatta qui: ${quando(r.giorno)}, impronta ${r.impronta}.`, !uguale);
+  ora = await chiedi("ora"); mostraOra();
+}
+
+// la prova che si può chiamare da fuori (prova_browser.py): N mesi senza gesti, poi l'impronta
+window.provaVive = async (mesi) => { for (let m = 0; m < mesi; m++) applica(await chiedi("avanza", { giorni: carta.mese })); return (await chiedi("impronta")).impronta; };
+window.chiedi = chiedi;
+
+// sul sito il motore arriva come bytecode senza parole (impacchetta.py), accanto alla pagina; sul banco, dal sorgente
+const MOTORE = document.querySelector('meta[name="motore"]')?.content === "pacco"
+  ? { valle: new URL("pacco/valle.pyc", location.href).href, viva: new URL("pacco/valle_viva.pyc", location.href).href } : undefined;
+let visto = false; try { visto = localStorage.getItem("valle-benvenuto") === "1"; } catch {}
+const link = letto();
+// un link aperto dentro la pagina (quello qui sotto, o uno incollato nella barra) cambia solo il pezzo dopo #: la rifaccio da capo
+window.addEventListener("hashchange", () => { if (/[#&]p=/.test(location.hash)) location.reload(); });
+if (!visto && !link) $("#benvenuto").hidden = false;
+$("#capito").onclick = () => { $("#benvenuto").hidden = true; try { localStorage.setItem("valle-benvenuto", "1"); } catch {} };
+const t0 = performance.now();
+const r = await chiedi("nuova", { seme: link?.s ?? 1, variante: link?.v ?? "A", leve: link?.l ?? [], motore: MOTORE });
+carta = r.carta; ora = r.ora; proietta(); preparaComandi(); disegnaMappa(); mostraOra();
+$("#stato").textContent = `motore pronto in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+if (link) {   // mentre la rifà, i tasti dormono: un gesto a metà cambierebbe la partita di un altro
+  const tasti = ["#corri", "#rifai", "#decidi", "#apri", "#ferrovia", "#divieto", "#link"];
+  for (const b of tasti) $(b).disabled = true;
+  occupato = true;
+  try { await rifaiDaLink(link); $("#stato").textContent = "la partita del link, rifatta qui"; }
+  catch (e) { dici(`Non sono riuscita a rifarla: ${e.message}`, true); }
+  finally { occupato = false; for (const b of tasti) $(b).disabled = false; }
+}
+document.body.dataset.pronta = "1";
+</script>
+</body>
+</html>

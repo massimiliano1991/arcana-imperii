@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viva" content="worker.js">
+<meta name="motore" content="pacco">
+<meta property="og:title" content="La valle · Arcana Imperii">
+<meta property="og:description" content="Nove luoghi, nessun destino scritto. Sei lo Stato: apri, costruisci, tira una ferrovia, e il mondo risponde.">
+<meta property="og:image" content="https://massimiliano1991.github.io/arcana-imperii/valle/anteprima.jpg">
+<meta property="og:url" content="https://massimiliano1991.github.io/arcana-imperii/valle/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231b1712%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%233f6b1f%22 stroke=%22%23e2b866%22 stroke-width=%222%22/%3E%3Cpath d=%22M9 19 C13 13 18 21 23.5 14%22 fill=%22none%22 stroke=%22%2379b4cf%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
+<title>La valle</title>
+<meta name="description" content="Nove luoghi, nessun destino scritto. Sei lo Stato: apri, costruisci, tira una ferrovia, e il mondo risponde.">
+<style>
+/* Una carta stampata (7/12, gioco/disegno/MAESTRI_SEDIA.md): niente barre. La data e il tempo sono stampati sul terreno come il titolo e la
+   scala di una carta; ciò che si legge sta su fogli; ciò che si clicca ha il disegno dei nostri pezzi. A sinistra la valle parla, a destra rispondi. */
+:root{
+  --ui:1;
+  --foglio:#f7ecd1; --foglio2:#ead9b4;
+  /* (8/12) la carta: una grana di fibre, e il bordo un po' più scuro, come un foglio stampato. Sei occhi freschi su sei vedevano un riquadro bianco e piatto */
+  --grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .1 .34 .2 0 0 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  --inchiostro:#2a2016; --inchiostro2:#665439; --inchiostro3:#94805f;
+  --riga:rgb(42 32 22 / .17);
+  --tegola:#b0432b; --campo:#4f6f1c; --grano:#c28a1e;
+  --ombra:0 1px 2px rgb(60 44 20 / .3),0 6px 20px rgb(60 44 20 / .26);
+  --alone:rgb(252 246 230 / .92); --stampa:0 0 2px var(--alone),0 0 3px var(--alone),0 0 4px var(--alone),0 0 6px var(--alone),0 0 9px var(--alone),0 0 13px var(--alone),0 0 20px var(--alone);
+  --f-carta:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;   /* uno solo, quello dei nomi sulla mappa */
+  --t1:calc(13px*var(--ui)); --t2:calc(15px*var(--ui)); --t3:calc(18px*var(--ui)); --t4:calc(24px*var(--ui)); --t5:calc(34px*var(--ui));
+  --angolo:3px;
+  --fondo:#cdbf9f;
+  /* i nomi di prima, per i pezzi delle altre mani */
+  --vetro:var(--foglio); --vetro2:var(--foglio); --carta:var(--inchiostro); --tenue:var(--inchiostro2); --fioco:var(--inchiostro2); --filo:var(--riga);
+  --oro:var(--tegola); --verde:var(--campo); --rosso:var(--tegola); --f-titolo:var(--f-carta); --f-testo:var(--f-carta); --f-cifre:var(--f-carta);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --foglio:#2b251d; --foglio2:#3d3428; --inchiostro:#f4ead2; --inchiostro2:#cdbd9b; --inchiostro3:#94815f; --riga:rgb(242 231 205 / .2);
+  --tegola:#e58b70; --campo:#a9c871; --grano:#e2b866; --ombra:0 1px 2px rgb(0 0 0 / .5),0 6px 20px rgb(0 0 0 / .4); --alone:rgb(12 17 22 / .85); --fondo:#10171d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --foglio:#2b251d; --foglio2:#3d3428; --inchiostro:#f4ead2; --inchiostro2:#cdbd9b; --inchiostro3:#94815f; --riga:rgb(242 231 205 / .2);
+  --tegola:#e58b70; --campo:#a9c871; --grano:#e2b866; --ombra:0 1px 2px rgb(0 0 0 / .5),0 6px 20px rgb(0 0 0 / .4); --alone:rgb(12 17 22 / .85); --fondo:#10171d; color-scheme:dark}
+@media (min-width:1800px){:root{--ui:1.12}}
+@media (min-width:2400px){:root{--ui:1.35}}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo);color:var(--inchiostro);font:var(--t2)/1.32 var(--f-carta);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+canvas#mappa{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:grab}
+canvas#mappa.trascina{cursor:grabbing}
+canvas#mappa.punta{cursor:pointer}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tegola);outline-offset:2px}
+b{font-weight:700}
+.su-v{color:var(--campo)} .giu-v{color:var(--tegola)}
+html.viva .mondi,html.viva .solo-traccia{display:none}
+html:not(.viva) .solo-viva{display:none}
+
+/* le figure: i pezzi della valle, resi uno per uno (gioco/disegno/figure.py) */
+.fig{display:block;flex:none;width:calc(var(--w,64px)*var(--ui));aspect-ratio:6/5;background:url("figure.webp") 0 0/800% 200% no-repeat}
+.fig[data-f="miniera"]{background-position:14.2857% 0} .fig[data-f="officina"]{background-position:28.5714% 0} .fig[data-f="bottega"]{background-position:42.8571% 0}
+.fig[data-f="quartiere"]{background-position:57.1429% 0} .fig[data-f="banchina"]{background-position:71.4286% 0} .fig[data-f="ufficio"]{background-position:85.7143% 0} .fig[data-f="cantiere"]{background-position:100% 0}
+.fig[data-f="ferrovia"]{background-position:0 100%} .fig[data-f="palazzo"]{background-position:14.2857% 100%} .fig[data-f="nave"]{background-position:28.5714% 100%} .fig[data-f="barca"]{background-position:42.8571% 100%}
+.fig[data-f="camion"]{background-position:57.1429% 100%} .fig[data-f="stazione"]{background-position:71.4286% 100%} .fig[data-f="citta"]{background-position:85.7143% 100%} .fig[data-f="carriola"]{background-position:100% 100%}
+.band{display:inline-block;width:calc(12px*var(--ui));height:calc(14px*var(--ui));flex:none;background:linear-gradient(var(--inchiostro),var(--inchiostro)) 0 0/1.5px 100% no-repeat;position:relative}
+.band::after{content:"";position:absolute;left:1.5px;top:0;border-left:calc(10px*var(--ui)) solid var(--grano);border-top:calc(4px*var(--ui)) solid transparent;border-bottom:calc(4px*var(--ui)) solid transparent}
+
+/* stampato sul terreno, con l'alone di carta dei nomi dei luoghi */
+#testa,#piede{position:fixed;left:0;right:0;z-index:5;display:flex;pointer-events:none;gap:calc(10px*var(--ui));padding:0 calc(22px*var(--ui))}
+#testa>*,#piede>*{pointer-events:auto}
+#testa{top:calc(16px*var(--ui));align-items:flex-start}
+#titolo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#luogo-data{margin-right:auto;line-height:1.05;text-shadow:var(--stampa)}
+#data{font-size:var(--t5);font-weight:700;white-space:nowrap}
+#data small{font-size:var(--t4);font-weight:400;font-style:italic;margin-left:.35em}
+#gente{font-size:var(--t3);margin-top:calc(3px*var(--ui));white-space:nowrap;width:max-content}
+#gente b{font-weight:600}
+#gente small{font-size:inherit}
+.tondo,#testa #parola-btn{height:calc(36px*var(--ui));min-width:calc(36px*var(--ui));display:inline-grid;grid-auto-flow:column;place-items:center;gap:calc(7px*var(--ui));border:0;border-radius:calc(18px*var(--ui));background:var(--foglio);color:var(--inchiostro);box-shadow:var(--ombra);font:600 var(--t2)/1 var(--f-carta);letter-spacing:0}
+#testa #parola-btn{padding:0 calc(14px*var(--ui))}
+.tondo svg{width:calc(18px*var(--ui));height:calc(18px*var(--ui));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#suono[aria-pressed="false"] .onde{display:none} #suono[aria-pressed="true"] .muto{display:none}
+
+/* in basso a sinistra il tempo: il sigillo che lo muove, il passo, e il foglio col colle della gente, un anno per tacca */
+#piede{bottom:calc(16px*var(--ui));align-items:flex-end}
+#play{width:calc(46px*var(--ui));height:calc(46px*var(--ui));flex:none;border-radius:50%;display:grid;place-items:center;color:#fff6e4;
+  background:radial-gradient(circle at 36% 30%,#cf6448,#a93d26 62%,#8d2f1b);box-shadow:inset 0 0 0 calc(3.5px*var(--ui)) rgb(255 225 200 / .16),var(--ombra)}
+#play svg{width:calc(18px*var(--ui));height:calc(18px*var(--ui));fill:currentColor}
+.vel{display:flex;flex:none;background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);margin:0 calc(8px*var(--ui)) calc(7px*var(--ui)) 0}
+.vel button{height:calc(32px*var(--ui));padding:0 calc(8px*var(--ui));display:grid;place-items:center;color:var(--inchiostro3);border-radius:var(--angolo)}
+.vel button[aria-pressed="true"]{color:var(--inchiostro);background:var(--foglio2)}
+.vel svg{height:calc(10px*var(--ui));fill:currentColor;display:block}
+#tempo{position:relative;flex:none;width:calc(432px*var(--ui));height:calc(66px*var(--ui));cursor:pointer;touch-action:none;background:var(--grana),var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra)}
+#tela-tempo{position:absolute;inset:0;width:100%;height:100%}
+#pillola{position:absolute;bottom:calc(100% + 4px);transform:translateX(-30%);white-space:nowrap;background:var(--foglio);padding:calc(4px*var(--ui)) calc(10px*var(--ui));border-radius:var(--angolo);box-shadow:var(--ombra);font-size:var(--t1);pointer-events:none;z-index:8}
+.mondi{display:flex;gap:2px;background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);font-size:var(--t1)}
+.mondi button{padding:calc(7px*var(--ui)) calc(10px*var(--ui))}
+.mondi button[aria-pressed="true"]{background:var(--foglio2)}
+
+/* in basso a destra rispondi tu */
+.cartellino{position:relative;flex:none;height:calc(50px*var(--ui));background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);text-align:left;line-height:1.15;display:flex;flex-direction:column;justify-content:center;transition:transform .16s}
+.cartellino b{font-size:var(--t3)} .cartellino small{font-size:var(--t1);color:var(--inchiostro2)} .cartellino small b{font-size:inherit;color:var(--inchiostro)}
+.cartellino[aria-pressed="true"]{background:var(--foglio2)}
+#governo-btn{display:none;padding:0 calc(16px*var(--ui)) 0 calc(92px*var(--ui))}
+html.viva #governo-btn{display:flex}
+#governo-btn .fig{--w:96px;position:absolute;left:calc(-4px*var(--ui));bottom:calc(-2px*var(--ui))}
+#opere-btn{margin-left:auto;padding:0 calc(14px*var(--ui))}
+#opere-btn span.r{display:flex;align-items:center;gap:calc(7px*var(--ui));font-size:var(--t2);font-weight:600}
+#opere-btn[hidden]+#governo-btn{margin-left:auto}
+@media (hover:hover){.cartellino:hover{transform:translateY(-2px)} .tondo:hover,#testa #parola-btn:hover,.vel button:hover{background:var(--foglio2)} #play:hover{filter:brightness(1.08)}}
+
+/* i fogli: uno alla volta, a destra */
+.foglio{position:fixed;z-index:6;right:calc(22px*var(--ui));top:calc(64px*var(--ui));width:calc(384px*var(--ui));max-height:calc(100vh - 148px*var(--ui));display:flex;flex-direction:column;background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra)}
+.foglio::after{content:"";position:absolute;inset:calc(5px*var(--ui));border:1px solid var(--riga);pointer-events:none}
+.foglio>header{display:flex;align-items:flex-start;gap:12px;padding:calc(18px*var(--ui)) calc(20px*var(--ui)) calc(8px*var(--ui))}
+.foglio h2{margin:0;font-size:var(--t4);line-height:1.1;font-weight:700}
+.foglio .sotto{font-style:italic;color:var(--inchiostro2);margin-top:2px}
+.foglio h3{margin:calc(16px*var(--ui)) 0 calc(6px*var(--ui));font-size:var(--t2);font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--riga);padding-top:calc(11px*var(--ui))}
+.foglio h3 span{font-weight:400;font-size:var(--t1);color:var(--inchiostro2)} .foglio h3 span b{color:var(--inchiostro)}
+.foglio .corpo{overflow:auto;padding:0 calc(20px*var(--ui)) calc(18px*var(--ui));scrollbar-width:thin;scrollbar-color:var(--inchiostro3) transparent;overscroll-behavior:contain;margin-bottom:calc(6px*var(--ui))}
+.x{margin:calc(-4px*var(--ui)) calc(-6px*var(--ui)) 0 auto;width:calc(30px*var(--ui));height:calc(30px*var(--ui));font-size:var(--t4);line-height:1;color:var(--inchiostro2);border-radius:50%;flex:none;z-index:1}
+.az{background:var(--tegola);color:#fff6e4;font-weight:600;padding:calc(7px*var(--ui)) calc(14px*var(--ui)) calc(6px*var(--ui));border-radius:var(--angolo);white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .az{color:#241812}} :root[data-theme="dark"] .az{color:#241812}
+@media (hover:hover){.x:hover{background:var(--foglio2);color:var(--inchiostro)} .az:hover:not(:disabled){filter:brightness(1.1)}}
+.foglio select,.foglio input[type=number]{appearance:none;-webkit-appearance:none;background:none;border:0;border-bottom:1.5px solid var(--inchiostro3);border-radius:0;padding:2px 2px 1px;font-weight:600;max-width:100%}
+.foglio select{cursor:pointer;padding-right:16px;background:linear-gradient(45deg,transparent 50%,var(--inchiostro2) 50%) calc(100% - 7px) 55%/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--inchiostro2) 50%) calc(100% - 2px) 55%/5px 5px no-repeat}
+.foglio option{background:var(--foglio);color:var(--inchiostro)}
+.piccolo{font-size:var(--t1);color:var(--inchiostro2)} .piccolo b{color:var(--inchiostro)}
+.esiti{list-style:none;margin:calc(10px*var(--ui)) 0 0;padding:0;display:grid;gap:5px}
+.esiti li{padding:calc(7px*var(--ui)) calc(10px*var(--ui));background:var(--foglio2);border-radius:var(--angolo)}
+.esiti li.no b:first-child{color:var(--tegola)} .esiti li.si b:first-child{color:var(--campo)}
+
+/* il luogo */
+.cifre3{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:10px;line-height:1.2}
+.cifra .v{font-size:var(--t4);font-weight:600;line-height:1.1} .cifra .e,.cifra .d{font-size:var(--t1);color:var(--inchiostro2)} .cifra .d:empty{display:none}
+.corpi{display:flex;flex-wrap:wrap;gap:calc(4px*var(--ui)) calc(6px*var(--ui));margin-top:calc(8px*var(--ui))}
+.corpi div{width:calc(78px*var(--ui));text-align:center;line-height:1.15;font-size:var(--t1);color:var(--inchiostro2)}
+.corpi .fig{--w:74px;margin:0 auto calc(-4px*var(--ui))} .corpi .v{font-size:var(--t3);font-weight:700;color:var(--inchiostro)} .corpi .zero .fig{filter:grayscale(1) sepia(.3) opacity(.55)}
+#s-apre{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(2px*var(--ui))}
+#s-apre button{border-radius:var(--angolo);padding:2px 0 calc(4px*var(--ui));font-size:var(--t1);line-height:1.1}
+#s-apre .fig{--w:56px;margin:0 auto;transition:transform .16s}
+@media (hover:hover){#s-apre button:hover:not(:disabled){background:var(--foglio2)} #s-apre button:hover .fig{transform:translateY(-3px)}}
+#s-dice{min-height:1.35em;margin-top:2px}
+.fe-riga{display:flex;align-items:center;gap:10px;margin:calc(12px*var(--ui)) 0 4px} .fe-riga select{flex:1;min-width:0} .fe-riga .fig{--w:52px;margin:-8px -2px -6px 0}
+#spark{width:100%;height:calc(56px*var(--ui));display:block}
+.storia{list-style:none;margin:0;padding:0}
+.storia li{padding:calc(7px*var(--ui)) 0;border-bottom:1px solid var(--riga)} .storia li:last-child{border:0}
+.storia .q{display:block;font-size:var(--t1);font-style:italic;color:var(--inchiostro2)}
+.vuoto{color:var(--inchiostro2);font-style:italic}
+
+/* il governo: ogni voce un righello */
+.voce{padding:calc(9px*var(--ui)) 0 calc(5px*var(--ui));border-top:1px solid var(--riga)}
+.voce .vt{display:flex;align-items:baseline;gap:8px;line-height:1.2} .voce label{font-size:var(--t3);font-weight:700} .voce .ve{font-size:var(--t1);color:var(--inchiostro2);flex:1} .voce output{font-size:var(--t3);font-weight:700;white-space:nowrap}
+.pista{position:relative;height:calc(26px*var(--ui))}
+.pista input{-webkit-appearance:none;appearance:none;width:100%;height:100%;margin:0;background:none;cursor:pointer;position:relative}
+.pista input::-webkit-slider-runnable-track{height:calc(7px*var(--ui));border:1px solid var(--inchiostro);background:repeating-linear-gradient(90deg,var(--inchiostro) 0 10%,var(--foglio) 10% 20%)}
+.pista input::-moz-range-track{height:calc(7px*var(--ui));border:1px solid var(--inchiostro);background:repeating-linear-gradient(90deg,var(--inchiostro) 0 10%,var(--foglio) 10% 20%)}
+.pista input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(14px*var(--ui));height:calc(22px*var(--ui));margin-top:calc(-8.5px*var(--ui));border-radius:3px;background:var(--tegola);border:2px solid var(--foglio);box-shadow:0 1px 3px rgb(40 26 10 / .5)}
+.pista input::-moz-range-thumb{width:calc(12px*var(--ui));height:calc(20px*var(--ui));border-radius:3px;background:var(--tegola);border:2px solid var(--foglio);box-shadow:0 1px 3px rgb(40 26 10 / .5)}
+.voce.del-ministro input::-webkit-slider-thumb{background:var(--inchiostro3)} .voce.del-ministro input::-moz-range-thumb{background:var(--inchiostro3)}
+.voce.senza-cursore input::-webkit-slider-thumb{opacity:.45} .voce.senza-cursore input::-moz-range-thumb{opacity:.45}
+.segno-min{position:absolute;left:calc((100% - 14px*var(--ui))*var(--a) + 7px*var(--ui) - 1px);bottom:0;width:2px;height:calc(7px*var(--ui));background:var(--inchiostro3)}
+.capi{display:flex;justify-content:space-between;gap:10px;font-size:var(--t1);color:var(--inchiostro2);line-height:1.2} .capi .chi-t{font-style:italic} .capi .min{text-decoration:underline;text-underline-offset:2px;color:var(--tegola)}
+.prezzo{font-size:var(--t1);color:var(--inchiostro2);line-height:1.3} .prezzo b{color:var(--inchiostro)} .prezzo.cambia b:first-child{color:var(--tegola)}
+#g-cassa{padding-bottom:calc(10px*var(--ui))}
+.decidi{display:flex;align-items:center;gap:12px;padding-top:calc(8px*var(--ui))} .decidi .piccolo{flex:1}
+.dv{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6px*var(--ui)) 7px} .dv input{width:2.6em;text-align:right} .dv .az{margin-left:auto} #dv-vigore li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* le opere */
+#o-somma{display:flex;gap:calc(26px*var(--ui));padding:0 calc(20px*var(--ui)) calc(6px*var(--ui))}
+#o-lista{list-style:none;margin:0;padding:0} #o-lista li{display:flex;gap:10px;padding:calc(8px*var(--ui)) 0;border-top:1px solid var(--riga);align-items:center} #o-lista li[data-k]{cursor:pointer}
+#o-lista .fig{--w:56px} #o-lista .chiusa .fig,#o-lista .rifiuto .fig{filter:grayscale(1) sepia(.3) opacity(.7)} #o-lista .q,#o-lista .st{display:block;font-size:var(--t1);color:var(--inchiostro2)} #o-lista .st b{color:var(--inchiostro)} #o-lista .perche{display:block}
+@media (hover:hover){#o-lista li[data-k]:hover{background:var(--foglio2)}}
+
+/* le notizie: foglietti in fila sopra il tempo, la più nuova aperta */
+.nota-mappa{position:fixed;z-index:4;width:calc(322px*var(--ui));display:grid;grid-template-columns:auto 1fr;column-gap:calc(10px*var(--ui));align-items:center;background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);padding:calc(9px*var(--ui)) calc(13px*var(--ui)) calc(10px*var(--ui)) calc(8px*var(--ui));cursor:pointer;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s,top .35s}
+.nota-mappa.su{opacity:1;transform:none}
+.nota-mappa,.foglio,.cartellino,#invito,#avviso{background-image:var(--grana)}
+.nota-mappa:not(.breve)::after{content:"";position:absolute;inset:calc(4px*var(--ui));border:1px solid var(--riga);pointer-events:none}
+/* la figura sta nel suo paesaggio: di giorno se qualcosa comincia, di sera se finisce */
+.nota-mappa .veduta{align-self:stretch;display:grid;place-items:center;width:calc(92px*var(--ui));min-height:calc(84px*var(--ui));margin:calc(1px*var(--ui)) 0 0 calc(2px*var(--ui));overflow:hidden;box-shadow:inset 0 0 0 1px rgb(60 40 16 / .3),inset 0 0 14px rgb(90 60 20 / .22);
+  background:radial-gradient(120% 62% at 20% 104%,#8fa24f 0 60%,transparent 61%),radial-gradient(130% 74% at 92% 108%,#a9b566 0 60%,transparent 61%),radial-gradient(70% 40% at 24% 62%,#93ab8d 0 60%,transparent 61%),linear-gradient(#a9cdd2,#f3e6bd 62%)}
+.nota-mappa.morte .veduta{background:radial-gradient(120% 62% at 20% 104%,#6d6a44 0 60%,transparent 61%),radial-gradient(130% 74% at 92% 108%,#837a50 0 60%,transparent 61%),radial-gradient(70% 40% at 24% 62%,#7d7676 0 60%,transparent 61%),linear-gradient(#76819a,#e3a877 64%)}
+.nota-mappa.breve .veduta{display:block;width:auto;min-height:0;margin:0;background:none;box-shadow:none}
+.nota-mappa .fig{--w:84px} .nota-mappa.morte .fig{filter:saturate(.62) brightness(.84) sepia(.12)}
+.nota-mappa .t{font-weight:700;line-height:1.2} .nota-mappa .band{margin-right:5px;vertical-align:-2px}
+.nota-mappa .x1{line-height:1.3;margin-top:2px} .nota-mappa .n{font-size:var(--t1);color:var(--inchiostro2);margin-top:3px;line-height:1.3} .nota-mappa .n:empty{display:none} .nota-mappa .n b{color:var(--inchiostro)}
+.nota-mappa.breve{width:auto;max-width:calc(322px*var(--ui));padding:calc(3px*var(--ui)) calc(13px*var(--ui)) calc(3px*var(--ui)) calc(6px*var(--ui))}
+.nota-mappa.breve{background:none;box-shadow:none;text-shadow:var(--stampa)} .nota-mappa.breve .fig{--w:34px} .nota-mappa.breve .x1,.nota-mappa.breve .n{display:none} .nota-mappa.breve .t{font-weight:600}
+@media (prefers-reduced-motion:reduce){.nota-mappa,.cartellino,#s-apre .fig{transition:none}}
+
+/* il cartiglio del mouse, l'invito, l'avviso, il «?», il velo */
+#cartiglio{position:fixed;z-index:7;pointer-events:none;background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);padding:calc(7px*var(--ui)) calc(12px*var(--ui)) calc(8px*var(--ui));max-width:calc(280px*var(--ui));line-height:1.3}
+#cartiglio>b{font-size:var(--t3)} #cartiglio .nota{color:var(--inchiostro2);font-size:var(--t1)}
+#invito,#avviso{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:max-content;max-width:min(calc(460px*var(--ui)),92vw);background:var(--foglio);border-radius:var(--angolo);box-shadow:var(--ombra);padding:calc(10px*var(--ui)) calc(16px*var(--ui));text-align:center;text-wrap:balance}
+#invito{bottom:calc(96px*var(--ui));pointer-events:none} #invito .pallino{display:none}
+#avviso{top:calc(22px*var(--ui));z-index:9} #avviso.no b:first-child{color:var(--tegola)}
+#tasti{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);right:auto;width:min(calc(440px*var(--ui)),94vw)}
+#tasti dl{display:grid;grid-template-columns:auto 1fr;gap:calc(5px*var(--ui)) calc(16px*var(--ui));margin:0} #tasti dt{font-weight:700;text-align:right} #tasti dd{margin:0}
+#chi a{color:inherit} #chi{display:flex;flex-direction:column;gap:2px} #chi div{display:flex;align-items:center;gap:8px} #chi .fig{--w:58px;margin:-4px 0}
+#velo{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fondo);color:var(--inchiostro);font-size:var(--t4);font-style:italic;text-align:center;padding:20px;transition:opacity .5s} #velo.via{opacity:0;pointer-events:none}
+
+/* il gioco è da computer; sul telefono basta che si apra */
+@media (max-width:640px){
+  #testa,#piede{padding:0 10px} #data{font-size:24px} #data small,#gente{font-size:15px}
+  #tempo{flex:1;width:auto;min-width:0} .vel{display:none} #governo-btn{padding-left:12px} #governo-btn .fig{display:none}
+  .foglio{left:8px;right:8px;width:auto;top:auto;bottom:80px;max-height:60vh}
+  #invito{top:calc(var(--mappa-basso,60vh) + 10px);bottom:auto}
+}
+</style>
+<script>
+// la lingua di chi apre la pagina: ?lang=, poi quella del browser; chi non ha una sua lingua qui legge l'inglese
+window.LINGUA = (() => { const c = ["it", "en"], q = (new URLSearchParams(location.search).get("lang") || navigator.language || "en").slice(0, 2).toLowerCase(); return c.includes(q) ? q : "en"; })();
+document.documentElement.lang = window.LINGUA;
+</script>
+
+<canvas id="mappa"></canvas>
+<div id="note"></div>
+
+<header id="testa">
+  <h1 id="titolo" data-p="titolo">La valle</h1>
+  <div id="luogo-data"><div id="data"></div><div id="gente"><b id="gente-n"></b> <small data-p="abitanti">abitanti</small></div></div>
+  <button id="suono" class="tondo" type="button" aria-pressed="false" data-pt="suono" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 7v4h2.8l4 3.2V3.8l-4 3.2z"/><path class="onde" d="M12 6.6a3.6 3.6 0 0 1 0 4.8M14.2 4.6a6.4 6.4 0 0 1 0 8.8"/><path class="muto" d="M12.4 7.2l3.6 3.6M16 7.2l-3.6 3.6"/></svg></button>
+  <button id="aiuto-btn" class="tondo" type="button" data-pt="aiuto">?</button>
+</header>
+
+<footer id="piede">
+  <button id="play" type="button" data-pt="pausa"><svg id="play-ico" viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="1.5" width="2.2" height="7"/><rect x="5.8" y="1.5" width="2.2" height="7"/></svg></button>
+  <div class="vel" role="group" data-pl="tempo">
+    <button type="button" data-v="1" aria-pressed="true" data-pt="v1"><svg viewBox="0 0 7 10" aria-hidden="true"><path d="M0 0l7 5-7 5z"/></svg></button>
+    <button type="button" data-v="2" aria-pressed="false" data-pt="v2"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M0 0l7 5-7 5zM7 0l7 5-7 5z"/></svg></button>
+    <button type="button" data-v="3" aria-pressed="false" data-pt="v3"><svg viewBox="0 0 21 10" aria-hidden="true"><path d="M0 0l7 5-7 5zM7 0l7 5-7 5zM14 0l7 5-7 5z"/></svg></button>
+  </div>
+  <div id="tempo"><canvas id="tela-tempo"></canvas><div id="pillola" hidden></div></div>
+  <div class="mondi solo-traccia" role="group" aria-label="Quale mondo">
+    <button type="button" data-mondo="S">una partita</button><button type="button" data-mondo="B">con la ferrovia</button><button type="button" data-mondo="A">senza</button>
+  </div>
+  <button id="opere-btn" class="cartellino" type="button" aria-pressed="false" hidden><span class="r"><span class="band"></span><span id="opere-n"></span></span></button>
+  <button id="governo-btn" class="cartellino" type="button" aria-pressed="false"><i class="fig" data-f="palazzo"></i><b data-p="governo">Il governo</b><small id="cassa-btn"></small></button>
+</footer>
+
+<div id="cartiglio" hidden></div>
+
+<aside id="fascicolo" class="foglio" hidden>
+  <header><div><h2 id="f-nome"></h2><div class="sotto" id="f-sotto"></div></div><button id="chiudi" class="x" type="button" data-pt="chiudi">×</button></header>
+  <div class="corpo">
+    <div class="cifre3">
+      <div class="cifra"><div class="v" id="f-gente"></div><div class="e" data-p="abitanti">abitanti</div><div class="d" id="f-gente-d"></div></div>
+      <div class="cifra"><div class="v" id="f-paga"></div><div class="e" data-p="paga">paga all'anno</div><div class="d" id="f-paga-d"></div></div>
+      <div class="cifra"><div class="v" id="f-grano"></div><div class="e" data-p="grano">una tonnellata di grano</div><div class="d" id="f-grano-d"></div></div>
+    </div>
+    <div class="corpi" id="f-corpi"></div>
+    <section id="sedia" hidden>
+      <h3><span data-p="stato" style="font:inherit;color:inherit">Lo Stato può aprire</span><span id="s-cassa"></span></h3>
+      <div id="s-apre"></div>
+      <div id="s-dice" class="piccolo"></div>
+      <div class="fe-riga"><i class="fig" data-f="ferrovia"></i><label for="s-fe-b" data-p="ferrovia">Una ferrovia da qui a</label><select id="s-fe-b"></select></div>
+      <div style="display:flow-root;padding-top:2px"><button id="s-fe" class="az" type="button" data-p="tira" style="float:right;margin:2px 0 6px 12px">Tira la ferrovia</button><div id="s-fe-costo" class="piccolo"></div></div>
+      <ul id="s-esito" class="esiti" hidden></ul>
+    </section>
+    <h3 data-p="storia">Cosa è successo qui</h3>
+    <canvas id="spark"></canvas>
+    <ul class="storia" id="f-storia"></ul>
+  </div>
+</aside>
+
+<aside id="governo" class="foglio" hidden>
+  <header><div><h2 data-p="governo">Il governo</h2><div class="sotto" data-p="gsotto">le tasse, gli aiuti e i divieti di tutta la valle</div></div><button id="g-chiudi" class="x" type="button" data-pt="chiudi">×</button></header>
+  <div class="corpo">
+    <div id="g-cassa"></div>
+    <div id="g-voci"></div>
+    <div class="decidi"><div id="g-cambi" class="piccolo"></div><button id="g-decidi" class="az" type="button" data-p="decidi" disabled>Decidi</button></div>
+    <h3 data-p="divieto">Alla frontiera</h3>
+    <div class="dv"><span data-p="vietato">Vieta</span> <select id="dv-verso"><option value="import" data-p="divImport">di importare</option><option value="export" data-p="divExport">di esportare</option></select>
+      <select id="dv-bene"></select> <span style="white-space:nowrap"><span data-p="per">per</span> <input id="dv-mesi" type="number" min="1" max="60" value="12"> <span data-p="mesi">mesi</span></span>
+      <button id="g-vieta" class="az" type="button" data-p="vieta">Vieta</button></div>
+    <ul id="dv-vigore" class="esiti" hidden></ul>
+    <ul id="g-esito" class="esiti" hidden></ul>
+  </div>
+</aside>
+
+<aside id="opere" class="foglio" hidden>
+  <header><div><h2 data-p="operet">Le opere dello Stato</h2><div class="sotto" id="o-sotto"></div></div><button id="o-chiudi" class="x" type="button" data-pt="chiudi">×</button></header>
+  <div id="o-somma"></div>
+  <div class="corpo"><ul id="o-lista"></ul></div>
+</aside>
+
+<div id="tasti" class="foglio" role="dialog" hidden>
+  <header><h2 data-p="tasti">Come si gioca</h2><button id="t-chiudi" class="x" type="button" data-pt="chiudi">×</button></header>
+  <div class="corpo">
+    <dl>
+      <dt data-p="t_luogo" class="solo-viva">clicca un luogo</dt><dd data-p="d_luogo" class="solo-viva"></dd>
+      <dt class="solo-viva">G</dt><dd class="solo-viva" data-p="d_governo"></dd>
+      <dt>O</dt><dd data-p="d_opere"></dd>
+      <dt data-p="t_spazio">Spazio</dt><dd data-p="d_spazio"></dd>
+      <dt>1 2 3</dt><dd data-p="d_vel"></dd>
+      <dt>, .</dt><dd data-p="d_mese"></dd>
+      <dt data-p="t_mappa"></dt><dd data-p="d_mappa"></dd>
+      <dt>0</dt><dd data-p="d_zero"></dd>
+      <dt class="solo-traccia">F</dt><dd class="solo-traccia">un altro mondo</dd>
+      <dt>Esc</dt><dd data-p="d_esc"></dd>
+    </dl>
+    <h3 data-p="chi">Chi l'ha fatta</h3>
+    <div id="chi"></div>
+  </div>
+</div>
+
+<div id="velo" data-p="apre">La valle si apre…</div>
+<div id="avviso" role="status" hidden></div>
+<div id="invito" hidden></div>
+
+<script src="parole_it.js"></script>
+<script src="parole_en.js"></script>
+<script src="chi.js"></script>
+<script>
+(() => {
+  const L = window.LINGUA, p = window.PAROLE[L].pagina;
+  document.title = p.titolo;
+  for (const e of document.querySelectorAll("[data-p]")) e.textContent = p[e.dataset.p];
+  for (const e of document.querySelectorAll("[data-pt]")){ e.title = p[e.dataset.pt]; e.setAttribute("aria-label", p[e.dataset.pt]); }
+  for (const e of document.querySelectorAll("[data-pl]")) e.setAttribute("aria-label", p[e.dataset.pl]);
+  const noi = document.createElement("div"); noi.textContent = p.chi_noi; document.querySelector("#chi").append(noi);
+  for (const c of window.CHI || []){ const d = document.createElement("div"), i = document.createElement("i"), s = document.createElement("span"), b = document.createElement("b"); i.className = "fig"; i.dataset.f = c.fig; b.textContent = c.chi; s.append(b, `${c.dove ? ", " + c.dove : ""}: ${c[L] || c.en}`); d.append(i, s); document.querySelector("#chi").append(d); }
+  for (const f of window.FONTI || []){ const p = document.createElement("p"), a = document.createElement("a"); a.href = f.dove; a.target = "_blank"; a.rel = "noopener"; a.textContent = f.di; p.append((f[L] || f.en) + " ", a); document.querySelector("#chi").append(p); }
+})();
+</script>
+<script src="diario.js"></script>
+<script src="salva.js"></script>
+<script src="apertura.js"></script>
+<script src="udienza.js"></script>
+<script src="valle.js"></script>

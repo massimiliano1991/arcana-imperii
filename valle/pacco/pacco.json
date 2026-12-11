@@ -1,0 +1,19 @@
+{
+ "valle.pyc": {
+  "byte": 351043,
+  "sha256": "40e0f730b06a0bcd",
+  "sorgente": "96e302d8c1da6039"
+ },
+ "parole.pyc": {
+  "byte": 155584,
+  "sha256": "2c86c105eb4b0e8d",
+  "sorgente": "d4d26df2efc3d5a2"
+ },
+ "valle_viva.pyc": {
+  "byte": 42261,
+  "sha256": "815d62841dba85db",
+  "sorgente": "bfb98a8dec91b772"
+ },
+ "magia": "2b0e0d0a",
+ "python": "3.14.4"
+}
