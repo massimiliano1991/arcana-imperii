@@ -9,13 +9,13 @@
 // Non tocca valle.js: avvolge `Worker` (deve caricarsi PRIMA di valle.js) e guarda il DOM.
 // Non manda niente da localhost/file: (salvo ?diario=prova), né da un browser che ha scelto «non ricordare» (tasto ?),
 // salvo una parola che chi gioca scrive e manda lui (g1762, «una parola» in testa): quella parte da sola, senza nastro.
-// Dove va: veradiade.pythonanywhere.com/valle-diario/ (lì la pagina che lo spiega a chi gioca). dc6549b4f6a2.573e0943b3 la
+// Dove va: veradiade.pythonanywhere.com/valle-diario/ (lì la pagina che lo spiega a chi gioca). 3c07c122b5da.573e0943b3 la
 // stampa gioco/sito.py: «<HEAD di mente>.<impronta di pacco e pagina>», da cui rigioca.py riprende il motore giusto.
 (() => {
   "use strict";
   const DOVE = "https://veradiade.pythonanywhere.com/valle-diario/e";
   const PAGINA = "https://veradiade.pythonanywhere.com/valle-diario/";
-  const VERSIONE = "dc6549b4f6a2.573e0943b3";
+  const VERSIONE = "3c07c122b5da.573e0943b3";
   const NO = "valle-diario-no", CB = "valle-diario-c";
   let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(); }
   const locale = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
